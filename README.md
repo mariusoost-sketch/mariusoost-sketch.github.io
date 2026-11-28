@@ -1,7 +1,7 @@
-# CUSiP — website
+# CUSP — website
 
-A one-page static site for Dr Marius Oosthuizen / CUSiP. Plain HTML, CSS and a few lines of vanilla JavaScript.
-The wordmark is CUSiP: a small lowered i (for intelligence) between S and P. The name is spoken CUSP. The primary line is “CUSP harnesses super intelligence to augment human foresight”; the purpose line is “shaping fairer futures”.
+A one-page static site for Dr Marius Oosthuizen / CUSP. Plain HTML, CSS and a few lines of vanilla JavaScript.
+The wordmark is CUSP: a small lowered i (for intelligence) between S and P. The name is spoken CUSP. The primary line is “CUSP harnesses super intelligence to augment human foresight”; the purpose line is “shaping fairer futures”.
 No build step, no frameworks, no tracking, no external requests (fonts are self-hosted). It costs nothing to host.
 
 ## What's in the folder

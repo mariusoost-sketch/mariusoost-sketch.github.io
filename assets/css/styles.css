@@ -1,6 +1,6 @@
-/* CUSiP — site styles
+/* CUSP — site styles
    Palette and type follow the established visual style (Masterclass deck, Nov 2026).
-   The wordmark is CUSiP: a small lowered i (intelligence) between S and P.
+   The wordmark is CUSP: a small lowered i (intelligence) between S and P.
    Accent i: #14a3a3 on light, #3ee0d0 on dark. */
 @font-face{font-family:"Montserrat";src:url("../fonts/montserrat-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Nunito";src:url("../fonts/nunito-var.woff2") format("woff2");font-weight:200 1000;font-display:swap}
@@ -231,12 +231,12 @@ figcaption{padding:14px 18px;font-size:.9rem;font-style:italic}
 }
 
 
-/* ---------- Why CUSiP ---------- */
+/* ---------- Why CUSP ---------- */
 .why-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
 .why-grid p{color:var(--ink)}
 .why-quote{margin:0;padding:28px 30px;background:var(--navy);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow)}
 .why-quote p{margin:0;font:600 1.2rem/1.45 "Montserrat",sans-serif;color:#fff}
-.brand-inline{color:var(--brand-i);font-weight:800;font-style:italic;padding:0 .14em 0 .02em}
+.brand-inline{color:var(--brand-i);font-weight:800;font-size:.6em;vertical-align:sub;line-height:1;padding:0 .08em}
 @media (max-width:860px){
   .why-grid{grid-template-columns:1fr}
 }

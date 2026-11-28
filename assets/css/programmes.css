@@ -1,4 +1,4 @@
-/* CUSiP — styles for the Online Programmes 2027 page only.
+/* CUSP — styles for the Online Programmes 2027 page only.
    Extends assets/css/styles.css; does not change homepage rules. */
 
 .nav-links a[aria-current="page"]{color:var(--blue)}
