@@ -229,6 +229,16 @@ a{color:inherit}
 
 a.primary.link{display:block;text-decoration:none;cursor:pointer}
 a.primary.link + .sheetfoot, .primary + a.primary.link{margin-top:10px}
+.sitenav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:8px}
+.sitenav a{font-family:"Nunito",system-ui,sans-serif;font-size:12.5px;font-weight:800;color:var(--Prd);text-decoration:none}
+.sitenav a[aria-current="page"]{text-decoration:underline;text-underline-offset:3px}
+.topnav{position:relative}
+.topnav summary{list-style:none}
+.topnav summary::-webkit-details-marker{display:none}
+.topnav .sitenav{display:none;position:absolute;right:0;top:calc(100% + 8px);background:#12202C;border:1px solid rgba(224,194,133,.5);border-radius:12px;padding:8px;margin:0;min-width:220px;z-index:40;flex-direction:column;align-items:stretch;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.topnav[open] .sitenav{display:flex}
+.topnav .sitenav a{color:#F7F1E6;padding:7px 8px;border-radius:8px}
+.topnav .sitenav a:hover{background:rgba(224,194,133,.14)}
 
 </style>
 </head>
@@ -237,6 +247,22 @@ a.primary.link + .sheetfoot, .primary + a.primary.link{margin-top:10px}
   <div class="brand"><span class="wordmark" aria-label="CUSP">CUS<span class="wi">i</span>P</span></div>
   <h1><em>Snakes and Ladders:</em> <span>The Destiny Game</span></h1>
   <div class="topbtns">
+    <details class="topnav">
+      <summary class="ghost">Site</summary>
+      <nav class="sitenav" aria-label="Site">
+        <a href="/#about">About</a>
+        <a href="/#services">Services</a>
+        <a href="/programmes/">Programmes</a>
+        <a href="/insights/">Insights</a>
+        <a href="/media/">Media</a>
+        <a href="/izindlela/">Izindlela (prototype)</a>
+        <a href="/game/" aria-current="page">Game</a>
+        <a href="/#clients">Clients</a>
+        <a href="/#research">Research</a>
+        <a href="/#topics">Speaking</a>
+        <a href="/#book">Book Marius</a>
+      </nav>
+    </details>
     <button class="ghost" id="btnHelp" aria-label="How to play">?</button>
     <button class="ghost" id="btnNew">New game</button>
   </div>
@@ -261,6 +287,19 @@ a.primary.link + .sheetfoot, .primary + a.primary.link{margin-top:10px}
     <div class="hand" id="hand"></div>
     <div class="players" id="players"></div>
     <div class="sidefoot">
+      <nav class="sitenav" aria-label="Site">
+        <a href="/#about">About</a>
+        <a href="/#services">Services</a>
+        <a href="/programmes/">Programmes</a>
+        <a href="/insights/">Insights</a>
+        <a href="/media/">Media</a>
+        <a href="/izindlela/">Izindlela (prototype)</a>
+        <a href="/game/" aria-current="page">Game</a>
+        <a href="/#clients">Clients</a>
+        <a href="/#research">Research</a>
+        <a href="/#topics">Speaking</a>
+        <a href="/#book">Book Marius</a>
+      </nav>
       <div class="tagline">CUSP harnesses super intelligence to augment human foresight</div>
       <div class="credit">Dr Marius Oosthuizen · CUSP · <a href="https://cuspforesight.com" target="_blank" rel="noopener">cuspforesight.com</a></div>
     </div>
@@ -309,6 +348,19 @@ a.primary.link + .sheetfoot, .primary + a.primary.link{margin-top:10px}
     <a class="primary link" href="https://cuspforesight.com" target="_blank" rel="noopener" aria-label="Learn more at cuspforesight.com (opens in a new tab)">Learn more at cuspforesight.com</a>
     <div class="sheetfoot">
       <div class="createdby">Created by Dr Marius Oosthuizen, originator of the Human-Centric Development Model (HCDM) · CUSP · <a href="https://cuspforesight.com" target="_blank" rel="noopener">cuspforesight.com</a></div>
+      <nav class="sitenav" aria-label="Site">
+        <a href="/#about">About</a>
+        <a href="/#services">Services</a>
+        <a href="/programmes/">Programmes</a>
+        <a href="/insights/">Insights</a>
+        <a href="/media/">Media</a>
+        <a href="/izindlela/">Izindlela (prototype)</a>
+        <a href="/game/" aria-current="page">Game</a>
+        <a href="/#clients">Clients</a>
+        <a href="/#research">Research</a>
+        <a href="/#topics">Speaking</a>
+        <a href="/#book">Book Marius</a>
+      </nav>
       <div class="tagline">CUSP harnesses super intelligence to augment human foresight</div>
     </div>
   </div>
@@ -372,6 +424,19 @@ a.primary.link + .sheetfoot, .primary + a.primary.link{margin-top:10px}
     <button class="secondary" id="btnAgain">Play again</button>
     <div class="sheetfoot">
       <div class="createdby">Created by Dr Marius Oosthuizen, originator of the Human-Centric Development Model (HCDM) · CUSP · <a href="https://cuspforesight.com" target="_blank" rel="noopener">cuspforesight.com</a></div>
+      <nav class="sitenav" aria-label="Site">
+        <a href="/#about">About</a>
+        <a href="/#services">Services</a>
+        <a href="/programmes/">Programmes</a>
+        <a href="/insights/">Insights</a>
+        <a href="/media/">Media</a>
+        <a href="/izindlela/">Izindlela (prototype)</a>
+        <a href="/game/" aria-current="page">Game</a>
+        <a href="/#clients">Clients</a>
+        <a href="/#research">Research</a>
+        <a href="/#topics">Speaking</a>
+        <a href="/#book">Book Marius</a>
+      </nav>
       <div class="tagline">CUSP harnesses super intelligence to augment human foresight</div>
     </div>
   </div>

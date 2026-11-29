@@ -22,7 +22,7 @@ tools/                     og.html (source of og-image.png) and shoot.py (screen
 
 - **Text**: open `index.html` in any text editor and change the words between the tags. Each section is marked
   with a comment, e.g. `<!-- ================= SERVICES ================= -->`.
-- **Email address**: search `index.html` and `assets/js/main.js` for `mariusoost@gmail.com`.
+- **Email address**: the public address is `marius@cuspforesight.com`, in `index.html` and `assets/js/main.js`.
 - **"Book Marius" subject lines**: the `mailto:` links use `?subject=Book%20Marius%3A%20...` (`%20` is a space,
   `%3A` is a colon).
 - **Colours**: change the variables at the top of `assets/css/styles.css` (`--navy`, `--blue`, `--teal`,
@@ -35,9 +35,8 @@ tools/                     og.html (source of og-image.png) and shoot.py (screen
   `og-image.png` picks up the new portrait.
 - **Upcoming engagements**: edit the `<ul class="timeline">` block in the Clients section. Move past events out
   or change them to past tense.
-- **Link previews (WhatsApp, LinkedIn, X)**: once the site has its final address, replace
-  `assets/img/og-image.png` in the `og:image` and `twitter:image` tags with the full address
-  (e.g. `https://mariusoost-sketch.github.io/assets/img/og-image.png`). The canonical URL is already set.
+- **Link previews (WhatsApp, LinkedIn, X)**: `og:image` and `twitter:image` use the full address
+  `https://cuspforesight.com/assets/img/og-image.png`. Canonical URLs use `https://cuspforesight.com`.
 - **LinkedIn**: not included, because no profile URL was found in the source files. To add it, put
   `<li><a href="https://www.linkedin.com/in/YOUR-HANDLE/" rel="noopener">LinkedIn</a></li>` in the footer list
   and add the URL to `"sameAs"` in the JSON-LD block in the `<head>`.
@@ -58,7 +57,7 @@ http://localhost:8000.
 2. Upload the contents of this folder (so `index.html` is at the top level of the repository):
    **Add file → Upload files**, drag everything in, **Commit changes**.
 3. **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/ (root)`, Save.
-4. After a minute the site is at `https://YOUR-USERNAME.github.io/cusp-site/`.
+4. After a minute GitHub Pages shows the site at the address in the Pages settings. This site uses the custom domain in `CNAME`.
 5. To update: edit files on GitHub (pencil icon) or upload replacements.
 
 ### Custom domain (optional, the only part that costs money)

@@ -1,6 +1,12 @@
-// CUSiP site: mobile menu, header shadow, and the mailto enquiry builder. No tracking, no external calls.
+// CUSP site: mobile menu, header shadow, and the mailto enquiry builder. No tracking, no external calls.
 (function () {
-  var EMAIL = 'mariusoost@gmail.com';
+  var EMAIL = 'marius@cuspforesight.com';
+  var SUBJECTS = {
+    'Keynote': 'Speaking enquiry',
+    'Workshop': 'Speaking enquiry',
+    'Scenario project': 'Advisory enquiry',
+    'Research': 'Research collaboration'
+  };
   var header = document.querySelector('.site-header');
   var toggle = document.querySelector('.menu-toggle');
   var links = document.getElementById('nav-links');
@@ -28,7 +34,7 @@
       var v = function (n) { var el = form.elements[n]; return el ? (el.value || '').trim() : ''; };
       var type = (form.querySelector('input[name="type"]:checked') || {}).value || 'General';
       var org = v('organisation');
-      var subject = 'Book Marius: ' + type + ' enquiry' + (org ? ' from ' + org : '');
+      var subject = (SUBJECTS[type] || 'Enquiry') + (org ? ' from ' + org : '');
       var body = [
         'Dear Marius,', '',
         'Type of enquiry: ' + type,
@@ -36,7 +42,7 @@
         'Organisation: ' + org,
         'Date and location: ' + v('when'), '',
         v('message'), '',
-        '(Sent via the CUSiP website)'
+        '(Sent via the CUSP website)'
       ].join('\n');
       window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     });
