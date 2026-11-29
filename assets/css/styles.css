@@ -43,13 +43,13 @@ p{margin:0 0 1em}
 .site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid transparent;transition:border-color .2s}
 .site-header.scrolled{border-bottom-color:var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px}
-.brand{display:flex;flex-direction:column;text-decoration:none;line-height:1}
+.brand{display:flex;flex-direction:column;text-decoration:none;line-height:1;flex-shrink:0}
 .wordmark{font:700 1.35rem/1 "Montserrat",sans-serif;letter-spacing:.2em;color:var(--navy);display:inline-block;line-height:1;padding-bottom:.32em}
 .wordmark .brand-i{display:inline-block;font-size:.5em;font-weight:600;letter-spacing:0;color:var(--brand-i);vertical-align:-.62em;margin:0 .06em 0 -.08em;line-height:1}
 .tagline{font:500 .58rem/1.3 "Montserrat",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-top:2px}
 .nav-links{display:flex;gap:14px;list-style:none;margin:0;padding:0;align-items:center}
 .nav-links a{font:600 .76rem "Montserrat",sans-serif;color:var(--navy);text-decoration:none;white-space:nowrap}
-.nav-links a:hover{color:var(--blue)}
+.nav-links a:hover,.nav-links a[aria-current="page"]{color:var(--blue)}
 .btn{display:inline-flex;align-items:center;gap:10px;font:700 .9rem/1 "Montserrat",sans-serif;letter-spacing:.04em;padding:14px 22px;border-radius:999px;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,background .15s,color .15s}
 .btn:hover{transform:translateY(-1px)}
 .btn-primary{background:var(--accent);color:#fff}
@@ -57,8 +57,18 @@ p{margin:0 0 1em}
 .btn-ghost{border-color:var(--navy);color:var(--navy);background:transparent}
 .btn-ghost:hover{background:var(--navy);color:#fff}
 .nav .btn{padding:11px 18px;font-size:.82rem}
+.nav-tools{display:flex;align-items:center;gap:6px}
+.nav-tools .nav-links{order:1}
+.nav-tools .nav-linkedin{order:2}
+.nav-tools .menu-toggle{order:3}
+.nav-linkedin{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--navy);border:1.5px solid var(--mist);flex:none;text-decoration:none}
+.nav-linkedin:hover{color:#fff;background:var(--navy);border-color:var(--navy)}
+.nav-linkedin svg{width:17px;height:17px;display:block}
 .menu-toggle{display:none;background:none;border:0;padding:10px;cursor:pointer;color:var(--navy)}
 .menu-toggle svg{width:28px;height:28px}
+.btn-on-dark{border-color:#fff;color:#fff;background:transparent}
+.btn-on-dark:hover{background:#fff;color:var(--navy)}
+.speaker-pack-cta{margin-top:28px}
 
 /* ---------- hero ---------- */
 .hero{position:relative;overflow:hidden;padding:56px 0 0}
@@ -208,9 +218,9 @@ figcaption{padding:14px 18px;font-size:.9rem;font-style:italic}
 .site-footer ul{display:flex;flex-wrap:wrap;gap:18px;list-style:none;margin:0;padding:0}
 
 /* ---------- responsive ---------- */
-@media (max-width:1240px){
+@media (max-width:1420px){
   .menu-toggle{display:block}
-  .nav-links{position:absolute;top:72px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px 24px 20px;border-bottom:1px solid var(--line);box-shadow:var(--shadow);display:none}
+  .nav-links{position:absolute;top:72px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px 24px 20px;border-bottom:1px solid var(--line);box-shadow:var(--shadow);display:none;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow:auto}
   .nav-links.open{display:flex}
   .nav-links li a{display:block;padding:12px 0;border-bottom:1px solid var(--line);white-space:normal}
   .nav-links li:last-child a{border:0;margin-top:12px;justify-content:center}
