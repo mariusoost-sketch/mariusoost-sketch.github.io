@@ -284,3 +284,15 @@ figcaption{padding:14px 18px;font-size:.9rem;font-style:italic}
 @media (max-width:1020px){.impact ul{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:860px){.practices{grid-template-columns:repeat(2,1fr)}.purpose-band{grid-template-columns:1fr}}
 @media (max-width:560px){.practices,.impact ul{grid-template-columns:1fr}.sta-quote{padding:18px}}
+
+/* Origin of the name (The name section) */
+.origin-story{margin-top:56px;padding-top:44px;border-top:1px solid var(--line)}
+.origin-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:start}
+.origin-text h3{font-size:clamp(1.3rem,2.4vw,1.7rem);margin:.2em 0 .7em;color:var(--navy)}
+.origin-text p{color:var(--ink)}
+.origin-pointer{border-left:4px solid var(--accent,#E8452C);background:#fff;padding:12px 16px;border-radius:6px}
+.origin-fig{margin:0;position:sticky;top:96px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.origin-fig > a{display:block;line-height:0}
+.origin-fig img{width:100%;height:auto}
+.origin-fig figcaption{padding:12px 16px;font-size:.88rem;color:var(--body);border-top:1px solid var(--line)}
+@media (max-width:900px){.origin-grid{grid-template-columns:1fr}.origin-fig{position:static}}
