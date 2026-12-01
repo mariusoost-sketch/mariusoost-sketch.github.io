@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="True North">
+  <rect width="64" height="64" rx="14" fill="#0B2447"/>
+  <circle cx="32" cy="34" r="18" fill="none" stroke="#7DC3C6" stroke-width="2"/>
+  <polygon points="32,16 36.2,34 32,30.5 27.8,34" fill="#E8452C"/>
+  <polygon points="32,52 36.2,34 32,37.5 27.8,34" fill="#BFE6D8"/>
+  <circle cx="32" cy="34" r="2.4" fill="#3ee0d0"/>
+</svg>
