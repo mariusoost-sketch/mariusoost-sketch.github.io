@@ -1,3 +1,5 @@
+import { COMPASS_TYPES } from "./compass-types.js";
+
 /**
  * Offline "guru insight" for Discover your True North.
  * Deterministic: the same statement always produces the same guidance.
@@ -232,12 +234,38 @@ function bestClause(text) {
   return shortQuote(best.replace(/^[,:—–\s]+|[,:\s]+$/g, ""));
 }
 
-function keywordsFrom(tokens, limit = 3, boost = []) {
+function negatedWords(text) {
+  const tokens = [...String(text).matchAll(/[A-Za-z0-9\u00C0-\u024F'’]+/g)];
+  const cues = /^(leave|leaving|left|quit|quitting|escape|escaping|stop|stopping|stopped|abandon|abandoning|not|without|drop|dropping|avoid|avoiding)$/;
+  const neg = new Set();
+  for (let i = 0; i < tokens.length; i++) {
+    const word = normToken(tokens[i][0]);
+    const next = tokens[i + 1] ? normToken(tokens[i + 1][0]) : "";
+    const pair = `${word} ${next}`;
+    const phraseCue = pair === "no longer" || pair === "away from" || pair === "rather than";
+    if (!cues.test(word) && !phraseCue) continue;
+    const start = phraseCue ? i + 2 : i + 1;
+    let marked = 0;
+    for (let j = start; j < tokens.length && marked < 2; j++) {
+      const between = text.slice(tokens[j - 1].index + tokens[j - 1][0].length, tokens[j].index);
+      if (/[.?!]/.test(between)) break;
+      const token = normToken(tokens[j][0]);
+      if (!token || STOP.has(token) || token === "longer" || token === "from" || token === "than") continue;
+      neg.add(token);
+      marked += 1;
+    }
+  }
+  return neg;
+}
+
+function keywordsFrom(tokens, limit = 3, boost = [], skip = null) {
   const boostSet = new Set(boost);
   const counts = new Map();
   const order = [];
   for (const t of tokens) {
     if (t.length < 3 || STOP.has(t) || WEAK.has(t)) continue;
+    if (skip && skip.has(t)) continue;
+    if (/^(leave|leaving|left|quit|quitting|escape|escaping|stop|stopping|stopped|abandon|abandoning|drop|dropping|avoid|avoiding)$/.test(t)) continue;
     if (GENERIC.has(t) && !boostSet.has(t)) continue;
     if (!counts.has(t)) order.push(t);
     counts.set(t, (counts.get(t) || 0) + 1);
@@ -265,7 +293,7 @@ function displayWords(text, keys) {
   return found;
 }
 
-function detectThemes(text, tokens) {
+function detectThemes(text, tokens, skip = null) {
   const scores = {
     certainty: 0,
     variety: 0,
@@ -285,7 +313,7 @@ function detectThemes(text, tokens) {
   const indexes = { ...scores };
 
   tokens.forEach((token, index) => {
-    if (STOP.has(token) || WEAK.has(token)) return;
+    if (STOP.has(token) || WEAK.has(token) || (skip && skip.has(token))) return;
     for (const theme of Object.keys(THEME_WORDS)) {
       if (THEME_WORDS[theme].includes(token)) {
         scores[theme] += 1;
@@ -298,7 +326,8 @@ function detectThemes(text, tokens) {
   const lower = text.toLowerCase();
   for (const [phrase, theme] of PHRASES) {
     const at = lower.indexOf(phrase);
-    if (at >= 0 && theme) {
+    const phraseNegated = skip && phrase.split(/\s+/).some((part) => skip.has(part));
+    if (at >= 0 && theme && !phraseNegated) {
       scores[theme] += 2;
       if (!hits[theme].includes(phrase)) hits[theme].push(phrase);
       if (!indexes[theme]) indexes[theme] = Math.floor(at / 4) + 1;
@@ -606,18 +635,58 @@ function isThin(text) {
   return strong.length === 0 || (strong.length < 2 && words.length < 4);
 }
 
-function salient(text) {
+function salient(text, skip = null) {
   const tokens = tokenize(text);
-  const themes = detectThemes(text, tokens);
+  const themes = detectThemes(text, tokens, skip);
   const boost = [];
   for (const theme of themes.ranked) {
     for (const hit of themes.hits[theme]) {
       for (const part of String(hit).split(/\s+/)) boost.push(normToken(part));
     }
   }
-  const keys = keywordsFrom(tokens, 3, boost);
+  const keys = keywordsFrom(tokens, 3, boost, skip);
   const quote = bestClause(text) || shortQuote(text, 150);
-  return { shown: displayWords(text, keys), quote: shortQuote(quote, 150) };
+  return { themes, shown: displayWords(text, keys), quote: shortQuote(quote, 150) };
+}
+
+function verbPhrase(text) {
+  let source = String(text || "").trim();
+  if (!source) return "";
+  source = source.replace(/^(i|i'd|i'll|i'm)\s+/i, "");
+  source = source.replace(/^(would|will|want to|need to|am going to|going to)\s+/i, "");
+  const words = source.split(/\s+/);
+  const brakes = new Set(["and", "while", "whilst", "so", "because", "until", "then", "but"]);
+  const out = [];
+  for (const word of words) {
+    const bare = word.toLowerCase().replace(/[^a-z']/g, "");
+    if (out.length >= 3 && brakes.has(bare)) break;
+    out.push(word.replace(/[.,;:!?]+$/g, ""));
+    if (out.length >= 8) break;
+  }
+  return out.join(" ").trim();
+}
+
+const TYPE_KEYS = {
+  certainty: "steady-harbour",
+  variety: "grounded-explorer",
+  significance: "clear-signal",
+  connection: "bridge-builder",
+  growth: "patient-climber",
+  contribution: "quiet-builder",
+  leaving: "open-gate",
+  open: "middle-path"
+};
+
+function compassType(themes, neg) {
+  const leavingSafety = [...neg].some((word) =>
+    ["safe", "safety", "certain", "certainty", "comfort", "comfortable", "security", "secure"].includes(word)
+  );
+  const key = leavingSafety ? "leaving" : (themes && themes.primary) || "open";
+  return COMPASS_TYPES[TYPE_KEYS[key] || TYPE_KEYS.open];
+}
+
+function fillTemplate(template, slots) {
+  return tidy(String(template || "").replace(/\{(\w+)\}/g, (_, key) => slots[key] || ""));
 }
 
 function needsInsight(raw) {
@@ -629,14 +698,15 @@ function needsInsight(raw) {
 
   const tokens = tokenize(text);
   const content = contentTokens(tokens);
-  const themes = detectThemes(text, tokens);
+  const skip = negatedWords(text);
+  const themes = detectThemes(text, tokens, skip);
   const boost = [];
   for (const theme of themes.ranked) {
     for (const hit of themes.hits[theme]) {
       for (const part of String(hit).split(/\s+/)) boost.push(normToken(part));
     }
   }
-  const keys = keywordsFrom(tokens, 3, boost);
+  const keys = keywordsFrom(tokens, 3, boost, skip);
   const shown = displayWords(text, keys);
 
   const extra = content.filter((t) => !PROMPT.has(t) && !WEAK.has(t));
@@ -695,7 +765,7 @@ function chessboardStep(word, variant) {
   const name = word || "this peak";
   const steps = [
     `On the chessboard, make one first move this week towards “${name}”: name the person, the condition, or the event you would meet, and meet it. If the board shifts, adapt the move, not the aim.`,
-    `The chessboard is the terrain in front of the peak. This week, do one thing “${name}” requires that you can finish. Leave the rest of the climb for later.`,
+    `The chessboard is the terrain in front of the peak. This week, do the first piece of “${name}” that you can finish. Leave the rest of the climb for later.`,
     `A first move on the chessboard: write the three conditions “${name}” depends on, and change the one already in reach. Manoeuvre. Do not wait for a clear board.`
   ];
   return steps[variant % steps.length];
@@ -711,11 +781,11 @@ function starQuestion(word, variant) {
   return questions[variant % questions.length];
 }
 
-function landscapeLayer(move, statement, variant) {
+function landscapeLayer(move, statement, variant, skip = null) {
   const thinMove = isThin(move);
   const thinSelf = isThin(statement);
-  const moveBits = thinMove ? null : salient(move);
-  const selfBits = thinSelf ? null : salient(statement);
+  const moveBits = thinMove ? null : salient(move, skip);
+  const selfBits = thinSelf ? null : salient(statement, skip);
   const plainVerbs = new Set("build make start create give take keep stay run help become found open leave stop".split(" "));
   const richer = moveBits ? moveBits.shown.filter((word) => !plainVerbs.has(word.toLowerCase())) : [];
   const moveWord = moveBits && (richer[0] || moveBits.shown[0] || shortQuote(moveBits.quote, 42));
@@ -769,18 +839,56 @@ function landscapeLayer(move, statement, variant) {
 
   return {
     paragraphs,
-    step: chessboardStep(moveWord, variant),
+    step: chessboardStep(verbPhrase(move) || moveWord, variant),
     question: starQuestion(moveWord, variant + 1)
   };
 }
 
-export function createInsight(statementRaw, moveRaw) {
+function threeFutures(phrase, typeName) {
+  const move = phrase || "the move you have not named yet";
+  return `Three futures sit beside that move. Probable: if the chessboard does not change, “${move}” stays a thought. Possible: one real step this week shifts the terrain. Preferred: that step serves your star, so the peak is worth the climb. That preferred future is the one ${typeName} is already pointing towards.`;
+}
+
+export function createInsight(crossroadsRaw, statementRaw, moveRaw) {
+  const crossroads = cleanInput(crossroadsRaw);
   const statement = cleanInput(statementRaw);
   const move = cleanInput(moveRaw);
-  const base = needsInsight(statement);
-  const variant = hashString(`${statement.toLowerCase()}|${move.toLowerCase()}`);
-  const land = landscapeLayer(move, statement, variant);
-  return pack(base.kind, [...base.paragraphs, ...land.paragraphs], land.step, land.question, base.theme);
+  const combined = [crossroads, statement, move].filter(Boolean).join(". ");
+  const neg = negatedWords(combined);
+  const base = needsInsight(statement || crossroads);
+  const variant = hashString(`${crossroads.toLowerCase()}|${statement.toLowerCase()}|${move.toLowerCase()}`);
+  const land = landscapeLayer(move, statement || crossroads, variant, neg);
+  const type = compassType(base.theme ? { primary: base.theme } : salient(combined, neg).themes, neg);
+  const away = [...neg].filter((word) => word.length > 3).slice(0, 3);
+  const awayShown = displayWords(combined, away);
+  const awayLine = awayShown.length
+    ? `You are moving away from ${listWords(awayShown)}. That is not a strength to build on. It is the edge you are leaving.`
+    : "";
+  const crossLine = !isThin(crossroads)
+    ? `The crossroads you named: “${shortQuote(bestClause(crossroads) || crossroads, 140)}”.`
+    : "";
+  const middle = "In the middle, certainty and variety, and significance and connection, can breathe. Growth and contribution sit underneath.";
+  const phrase = verbPhrase(move);
+  const futures = threeFutures(phrase || (isThin(move) ? "" : shortQuote(move, 80)), type.name);
+  const opening = base.paragraphs[0] || "";
+  const paragraphs = [crossLine, opening, awayLine, middle, ...land.paragraphs].filter(Boolean);
+  const headline = phrase || (opening ? shortQuote(opening, 110) : type.name);
+  const valueWords = salient(statement || crossroads, neg).shown.slice(0, 3);
+  const slots = {
+    crossroads: !isThin(crossroads) ? `“${shortQuote(crossroads, 90).replace(/[.?!]+$/g, "")}”` : "the choice in front of you",
+    move: phrase ? `“${phrase.replace(/[.?!]+$/g, "")}”` : "a peak you have not named yet",
+    values: valueWords.length
+      ? `The words that keep returning are ${listWords(valueWords)}.`
+      : "Your own words are still brief, and the pattern can wait until they are clearer."
+  };
+  return {
+    ...pack(base.kind, paragraphs, land.step, land.question, base.theme),
+    type,
+    headline,
+    futures,
+    map: fillTemplate(type.map, slots),
+    mirror: fillTemplate(type.mirror, slots)
+  };
 }
 
 export function insightPlainText(insight, pageUrl) {
@@ -788,6 +896,10 @@ export function insightPlainText(insight, pageUrl) {
     "Discover your True North",
     "",
     ...insight.paragraphs,
+    "",
+    insight.map ? `Your Map. ${insight.map}` : "",
+    insight.mirror ? `Your Mirror. ${insight.mirror}` : "",
+    insight.futures ? `Three futures. ${insight.futures}` : "",
     "",
     `${insight.stepLabel}. ${insight.step}`,
     "",

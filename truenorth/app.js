@@ -1,4 +1,5 @@
 import { createInsight, insightPlainText } from "./insight.js";
+import { TRUENORTH_SHEET_ENDPOINT, APP_VERSION } from "./config.js";
 
 const NEEDS = [
   {
@@ -86,15 +87,20 @@ const LEVELS = [
   }
 ];
 
-const STORAGE_KEY = "cusp-true-north-v2";
+const STORAGE_KEY = "cusp-true-north-v3";
+
+const CONSENT_TEXT = "Yes, Marius Oosthuizen (CUSP) may email me occasional follow-ups about True North. I can unsubscribe at any time by replying.";
 
 const state = {
   seen: [false, false, false, false, false, false],
   landSeen: [false, false, false, false],
+  crossroads: "",
   statement: "",
   move: "",
   hasAnswered: false,
+  hasMoved: false,
   sawOverview: false,
+  revealedCrossroads: "",
   revealedStatement: "",
   revealedMove: "",
   hasRevealed: false
@@ -110,6 +116,7 @@ const yesBtn = document.getElementById("yes");
 const backBtn = document.getElementById("back");
 const needNext = document.getElementById("need-next");
 const landNext = document.getElementById("land-next");
+const crossroadsField = document.getElementById("crossroads");
 const statement = document.getElementById("statement");
 const moveField = document.getElementById("move");
 const statusEl = document.getElementById("status");
@@ -125,10 +132,13 @@ function persist() {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
       seen: state.seen,
       landSeen: state.landSeen,
+      crossroads: state.crossroads,
       statement: state.statement,
       move: state.move,
       hasAnswered: state.hasAnswered,
+      hasMoved: state.hasMoved,
       sawOverview: state.sawOverview,
+      revealedCrossroads: state.revealedCrossroads,
       revealedStatement: state.revealedStatement,
       revealedMove: state.revealedMove,
       hasRevealed: state.hasRevealed
@@ -148,10 +158,13 @@ function restore() {
     if (Array.isArray(data.landSeen) && data.landSeen.length === 4) {
       state.landSeen = data.landSeen.map(Boolean);
     }
+    if (typeof data.crossroads === "string") state.crossroads = data.crossroads;
     if (typeof data.statement === "string") state.statement = data.statement;
     if (typeof data.move === "string") state.move = data.move;
     if (typeof data.hasAnswered === "boolean") state.hasAnswered = data.hasAnswered;
+    if (typeof data.hasMoved === "boolean") state.hasMoved = data.hasMoved;
     if (typeof data.sawOverview === "boolean") state.sawOverview = data.sawOverview;
+    if (typeof data.revealedCrossroads === "string") state.revealedCrossroads = data.revealedCrossroads;
     if (typeof data.revealedStatement === "string") state.revealedStatement = data.revealedStatement;
     if (typeof data.revealedMove === "string") state.revealedMove = data.revealedMove;
     if (typeof data.hasRevealed === "boolean") state.hasRevealed = data.hasRevealed;
@@ -166,7 +179,9 @@ function reducedMotion() {
 
 function parseHash() {
   const raw = (location.hash || "#/").replace(/^#/, "");
+  if (raw.startsWith("r=")) return { screen: "shared", need: 0 };
   const path = raw.startsWith("/") ? raw : `/${raw}`;
+  if (path.startsWith("/crossroads")) return { screen: "crossroads", need: 0 };
   const need = path.match(/^\/need\/([1-6])\/?$/);
   if (need) return { screen: "need", need: Number(need[1]) - 1 };
   const level = path.match(/^\/landscape\/([1-4])\/?$/);
@@ -186,48 +201,29 @@ function hrefFor(target) {
   if (target.screen === "land-intro") return "#/landscape";
   if (target.screen === "land-overview") return "#/landscape/overview";
   if (target.screen === "land-move") return "#/landscape/move";
+  if (target.screen === "crossroads") return "#/crossroads";
+  if (target.screen === "shared") return location.hash || "#/";
   if (target.screen === "welcome") return "#/";
   return `#/${target.screen}`;
 }
 
 function gate(target) {
-  const firstNeed = state.seen.findIndex((seen) => !seen);
-  const needsDone = firstNeed === -1;
-  const firstLevel = state.landSeen.findIndex((seen) => !seen);
-  const levelsDone = firstLevel === -1;
-  const later = ["land-intro", "land", "land-overview", "land-move", "insight"];
-
-  if (target.screen === "welcome") return { screen: "welcome", need: 0 };
   if (target.screen === "need") {
-    const max = needsDone ? 5 : firstNeed;
-    return { screen: "need", need: Math.min(Math.max(target.need || 0, 0), max) };
+    return { screen: "need", need: Math.min(5, Math.max(0, target.need || 0)) };
   }
-  if (!needsDone) return { screen: "need", need: Math.max(firstNeed, 0) };
-  if (target.screen === "framework") return { screen: "framework", need: 0 };
-  if (target.screen === "reflect") return { screen: "reflect", need: 0 };
-  if (!state.hasAnswered && later.includes(target.screen)) return { screen: "reflect", need: 0 };
   if (target.screen === "land") {
-    const max = levelsDone ? 3 : firstLevel;
-    return { screen: "land", need: Math.min(Math.max(target.need || 0, 0), max) };
+    return { screen: "land", need: Math.min(3, Math.max(0, target.need || 0)) };
   }
-  if (target.screen === "land-intro") return { screen: "land-intro", need: 0 };
-  if (!levelsDone && (target.screen === "land-overview" || target.screen === "land-move" || target.screen === "insight")) {
-    return { screen: "land", need: Math.max(firstLevel, 0) };
-  }
-  if ((target.screen === "land-move" || target.screen === "insight") && !state.sawOverview) {
-    return { screen: "land-overview", need: 0 };
-  }
-  if (target.screen === "insight" && !state.hasRevealed) return { screen: "land-move", need: 0 };
-  if (target.screen === "land-overview" || target.screen === "land-move" || target.screen === "insight") {
-    return { screen: target.screen, need: 0 };
-  }
+  const known = ["welcome", "crossroads", "framework", "reflect", "land-intro", "land-overview", "land-move", "insight", "shared"];
+  if (known.includes(target.screen)) return { screen: target.screen, need: 0 };
   return { screen: "welcome", need: 0 };
 }
 
 function logicalPrev(target) {
+  if (target.screen === "crossroads") return { screen: "welcome", need: 0 };
   if (target.screen === "need") {
     if (target.need > 0) return { screen: "need", need: target.need - 1 };
-    return { screen: "welcome", need: 0 };
+    return { screen: "crossroads", need: 0 };
   }
   if (target.screen === "framework") return { screen: "need", need: 5 };
   if (target.screen === "reflect") return { screen: "framework", need: 0 };
@@ -276,6 +272,8 @@ function setBack(show) {
 }
 
 function titleFor(target) {
+  if (target.screen === "crossroads") return "Your crossroads · True North";
+  if (target.screen === "shared") return "A shared compass · True North";
   if (target.screen === "need") return `${NEEDS[target.need].name} · True North`;
   if (target.screen === "framework") return "The framework · True North";
   if (target.screen === "reflect") return "Your statement · True North";
@@ -292,39 +290,23 @@ function iconSvg(name) {
 }
 
 function updateDots(activeIndex) {
-  const firstUnseen = state.seen.findIndex((seen) => !seen);
-  const buttons = document.querySelectorAll("#dots button");
-  buttons.forEach((btn, index) => {
+  document.querySelectorAll("#dots button").forEach((btn, index) => {
     const current = activeIndex === index;
-    const reachable = state.seen[index] || index === firstUnseen || (firstUnseen === -1 && current);
-    const open = state.seen[index] || index === firstUnseen || firstUnseen === -1;
-    btn.disabled = !open;
+    btn.disabled = false;
     btn.classList.toggle("is-current", current);
-    btn.classList.toggle("is-seen", state.seen[index]);
+    btn.classList.toggle("is-seen", index === activeIndex || state.seen[index]);
     if (current) btn.setAttribute("aria-current", "step");
     else btn.removeAttribute("aria-current");
     const name = NEEDS[index].name;
-    btn.setAttribute("aria-label", reachable || open
-      ? (current ? `${name}, current need` : name)
-      : `${name}, not yet`);
+    btn.setAttribute("aria-label", current ? `${name}, current need` : name);
   });
 }
 
-function armNeed(index) {
+function armNeed() {
   window.clearTimeout(armTimer);
-  const note = document.getElementById("need-wait");
-  const apply = (ready) => {
-    needNext.setAttribute("aria-disabled", ready ? "false" : "true");
-    needNext.classList.toggle("is-waiting", !ready);
-    note.textContent = ready ? "When you are ready, continue." : "Take a moment with this need.";
-  };
-  if (state.seen[index]) {
-    apply(true);
-    return;
-  }
-  apply(false);
-  const delay = reducedMotion() ? 200 : 500;
-  armTimer = window.setTimeout(() => apply(true), delay);
+  needNext.setAttribute("aria-disabled", "false");
+  needNext.classList.remove("is-waiting");
+  document.getElementById("need-wait").textContent = "Swipe for the next card, or continue.";
 }
 
 function fillNeed(index) {
@@ -339,15 +321,15 @@ function fillNeed(index) {
   document.getElementById("need-body").textContent = need.note;
   needNext.textContent = index === 5 ? "See the framework" : "Continue";
   updateDots(index);
-  armNeed(index);
+  armNeed();
 }
 
 function updateLandDots(activeIndex) {
   const firstUnseen = state.landSeen.findIndex((seen) => !seen);
   document.querySelectorAll("#land-dots button").forEach((btn, index) => {
     const current = activeIndex === index;
-    const open = state.landSeen[index] || index === firstUnseen || firstUnseen === -1;
-    btn.disabled = !open;
+    const open = true;
+    btn.disabled = false;
     btn.classList.toggle("is-current", current);
     btn.classList.toggle("is-seen", state.landSeen[index]);
     if (current) btn.setAttribute("aria-current", "step");
@@ -359,21 +341,11 @@ function updateLandDots(activeIndex) {
   });
 }
 
-function armLand(index) {
+function armLand() {
   window.clearTimeout(armTimer);
-  const note = document.getElementById("land-wait");
-  const apply = (ready) => {
-    landNext.setAttribute("aria-disabled", ready ? "false" : "true");
-    landNext.classList.toggle("is-waiting", !ready);
-    note.textContent = ready ? "When you are ready, continue." : "Take a moment with this level.";
-  };
-  if (state.landSeen[index]) {
-    apply(true);
-    return;
-  }
-  apply(false);
-  const delay = reducedMotion() ? 200 : 500;
-  armTimer = window.setTimeout(() => apply(true), delay);
+  landNext.setAttribute("aria-disabled", "false");
+  landNext.classList.remove("is-waiting");
+  document.getElementById("land-wait").textContent = "Swipe for the next card, or continue.";
 }
 
 function fillLand(index) {
@@ -386,11 +358,11 @@ function fillLand(index) {
   document.getElementById("land-body").textContent = level.note;
   landNext.textContent = index === 3 ? "See the landscape" : "Continue";
   updateLandDots(index);
-  armLand(index);
+  armLand();
 }
 
 function fillInsight() {
-  const insight = createInsight(state.revealedStatement, state.revealedMove);
+  const insight = createInsight(state.revealedCrossroads, state.revealedStatement, state.revealedMove);
   currentInsight = insight;
   const body = document.getElementById("insight-body");
   body.replaceChildren();
@@ -403,8 +375,25 @@ function fillInsight() {
   document.getElementById("step-text").textContent = insight.step;
   document.getElementById("ask-label").textContent = insight.questionLabel;
   document.getElementById("ask-text").textContent = insight.question;
+  const typeEl = document.getElementById("compass-type");
+  const futuresEl = document.getElementById("futures");
+  if (typeEl) typeEl.textContent = insight.type ? insight.type.name : "";
+  const essence = document.getElementById("compass-essence");
+  if (essence) essence.textContent = insight.type ? insight.type.essence : "";
+  const mapText = document.getElementById("map-text");
+  const mirrorText = document.getElementById("mirror-text");
+  if (mapText) mapText.textContent = insight.map || "";
+  if (mirrorText) mirrorText.textContent = insight.mirror || "";
+  const mail = document.getElementById("map-mirror-mail");
+  if (mail && insight.type) {
+    mail.href = `mailto:marius@cuspforesight.com?subject=${encodeURIComponent(`True North Map & Mirror - ${insight.type.name}`)}`;
+  }
+  if (futuresEl) futuresEl.textContent = insight.futures || "";
   statusEl.textContent = "";
   fallback.hidden = true;
+  drawShareCards(insight);
+  const link = document.getElementById("result-link");
+  if (link) link.value = resultUrl(insight);
 }
 
 function replay(screenEl) {
@@ -438,8 +427,10 @@ function render(target, { focus = false } = {}) {
   if (target.screen === "need") fillNeed(target.need);
   if (target.screen === "land") fillLand(target.need);
   if (target.screen === "insight") fillInsight();
+  if (target.screen === "crossroads") crossroadsField.value = state.crossroads;
   if (target.screen === "reflect") statement.value = state.statement;
   if (target.screen === "land-move") moveField.value = state.move;
+  if (target.screen === "shared") showShared();
   if (target.screen === "land-overview") {
     state.sawOverview = true;
     persist();
@@ -457,7 +448,10 @@ function shareUrl() {
 
 function plainInsight() {
   const footer = document.getElementById("legal").textContent.trim();
-  const text = insightPlainText(currentInsight || createInsight(state.revealedStatement, state.revealedMove), shareUrl());
+  const text = insightPlainText(
+    currentInsight || createInsight(state.revealedCrossroads, state.revealedStatement, state.revealedMove),
+    resultUrl(currentInsight)
+  );
   if (text.includes(footer)) return text;
   return `${text}\n${footer}`;
 }
@@ -497,13 +491,17 @@ function showFallback(text) {
 function restart() {
   state.seen = [false, false, false, false, false, false];
   state.landSeen = [false, false, false, false];
+  state.crossroads = "";
   state.statement = "";
   state.move = "";
   state.hasAnswered = false;
+  state.hasMoved = false;
   state.sawOverview = false;
+  state.revealedCrossroads = "";
   state.revealedStatement = "";
   state.revealedMove = "";
   state.hasRevealed = false;
+  crossroadsField.value = "";
   statement.value = "";
   moveField.value = "";
   persist();
@@ -511,13 +509,358 @@ function restart() {
   render({ screen: "welcome", need: 0 }, { focus: true });
 }
 
+function encodeResult(insight) {
+  const payload = {
+    t: insight.type.id,
+    n: insight.type.name,
+    l: String(insight.headline || "").slice(0, 140)
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  let binary = "";
+  bytes.forEach((bite) => { binary += String.fromCharCode(bite); });
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function decodeResult(hashBody) {
+  try {
+    const raw = hashBody.replace(/^r=/, "").replace(/-/g, "+").replace(/_/g, "/");
+    const padded = raw + "===".slice((raw.length + 3) % 4);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (err) {
+    return null;
+  }
+}
+
+function resultUrl(insight) {
+  if (!insight || !insight.type) return new URL("./", location.href).href;
+  const url = new URL("./", location.href);
+  url.hash = `r=${encodeResult(insight)}`;
+  return url.href;
+}
+
+function showShared() {
+  const data = decodeResult((location.hash || "").replace(/^#/, ""));
+  const type = document.getElementById("shared-type");
+  const line = document.getElementById("shared-line");
+  if (!data) {
+    type.textContent = "This link could not be read.";
+    line.textContent = "You can still find your own compass.";
+    return;
+  }
+  type.textContent = data.n || "A compass";
+  line.textContent = data.l || "";
+}
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const trial = line ? `${line} ${word}` : word;
+    if (ctx.measureText(trial).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+      if (lines.length === maxLines - 1) break;
+    } else {
+      line = trial;
+    }
+  }
+  const used = lines.join(" ");
+  const rest = words.slice(used ? used.split(/\s+/).length : 0);
+  if (lines.length === maxLines - 1 && (rest.length > 1 || (line && ctx.measureText(line).width > maxWidth))) {
+    let last = line;
+    while (last && ctx.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
+    lines.push(`${last}…`);
+  } else if (line) {
+    lines.push(line);
+  }
+  return lines.slice(0, maxLines);
+}
+
+function drawCompassMark(ctx, cx, cy, radius) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = "#7DC3C6";
+  ctx.lineWidth = Math.max(4, radius * 0.05);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#E8452C";
+  ctx.beginPath();
+  ctx.moveTo(0, -radius * 0.78);
+  ctx.lineTo(radius * 0.16, radius * 0.05);
+  ctx.lineTo(0, -radius * 0.08);
+  ctx.lineTo(-radius * 0.16, radius * 0.05);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#BFE6D8";
+  ctx.beginPath();
+  ctx.moveTo(0, radius * 0.72);
+  ctx.lineTo(radius * 0.14, radius * 0.02);
+  ctx.lineTo(0, radius * 0.12);
+  ctx.lineTo(-radius * 0.14, radius * 0.02);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#3ee0d0";
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawWordmark(ctx, x, y, size, align) {
+  ctx.save();
+  ctx.textAlign = align;
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `700 ${size}px Montserrat, sans-serif`;
+  const cus = "CUS";
+  const i = "i";
+  const p = "P";
+  const gap = size * 0.08;
+  const width = ctx.measureText(cus).width + ctx.measureText(i).width * 0.7 + ctx.measureText(p).width + gap * 2;
+  let start = x;
+  if (align === "center") start = x - width / 2;
+  if (align === "right") start = x - width;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(cus, start, y);
+  const afterCus = start + ctx.measureText(cus).width + gap;
+  ctx.fillStyle = "#3ee0d0";
+  ctx.font = `600 ${size * 0.55}px Montserrat, sans-serif`;
+  ctx.fillText(i, afterCus, y + size * 0.12);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `700 ${size}px Montserrat, sans-serif`;
+  ctx.fillText(p, afterCus + size * 0.35, y);
+  ctx.restore();
+}
+
+function drawShareCards(insight) {
+  const linkedin = document.getElementById("card-linkedin");
+  const story = document.getElementById("card-story");
+  if (!linkedin || !story || !insight || !insight.type) return;
+  const paint = () => {
+    paintCard(linkedin, insight, false);
+    paintCard(story, insight, true);
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  else paint();
+  const url = resultUrl(insight);
+  const linkedinLink = document.getElementById("share-linkedin");
+  const whatsapp = document.getElementById("share-whatsapp");
+  const blurb = `${insight.type.name}. ${insight.headline || ""} Find yours at cuspforesight.com/truenorth`;
+  if (linkedinLink) {
+    linkedinLink.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  }
+  if (whatsapp) {
+    whatsapp.href = `https://wa.me/?text=${encodeURIComponent(blurb + " " + url)}`;
+  }
+}
+
+function paintCard(canvas, insight, story) {
+  const ctx = canvas.getContext("2d");
+  const width = canvas.width;
+  const height = canvas.height;
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, "#0B2447");
+  gradient.addColorStop(1, "#1F6FB5");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+  const bar = ctx.createLinearGradient(0, 0, width, 0);
+  bar.addColorStop(0, "#2F6DB0");
+  bar.addColorStop(0.55, "#7DC3C6");
+  bar.addColorStop(1, "#BFE6D8");
+  ctx.fillStyle = bar;
+  ctx.fillRect(0, 0, width, story ? 16 : 10);
+  if (story) {
+    drawCompassMark(ctx, width / 2, 520, 210);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#BFE6D8";
+    ctx.font = "700 36px Montserrat, sans-serif";
+    ctx.fillText("YOUR COMPASS", width / 2, 860);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 78px Montserrat, sans-serif";
+    const nameLines = wrapLines(ctx, insight.type.name, width - 160, 3);
+    nameLines.forEach((line, index) => ctx.fillText(line, width / 2, 980 + index * 92));
+    ctx.font = "600 40px Nunito, sans-serif";
+    ctx.fillStyle = "#E7F3F4";
+    const quote = wrapLines(ctx, insight.headline || "", width - 180, 5);
+    quote.forEach((line, index) => ctx.fillText(line, width / 2, 1320 + index * 56));
+    drawWordmark(ctx, width / 2, 1760, 54, "center");
+    ctx.fillStyle = "#7DC3C6";
+    ctx.font = "700 32px Montserrat, sans-serif";
+    ctx.fillText("Find yours at cuspforesight.com/truenorth", width / 2, 1840);
+  } else {
+    drawCompassMark(ctx, 230, 320, 150);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#BFE6D8";
+    ctx.font = "700 22px Montserrat, sans-serif";
+    ctx.fillText("YOUR COMPASS", 460, 150);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 52px Montserrat, sans-serif";
+    const nameLines = wrapLines(ctx, insight.type.name, 680, 2);
+    nameLines.forEach((line, index) => ctx.fillText(line, 460, 230 + index * 64));
+    ctx.font = "600 28px Nunito, sans-serif";
+    ctx.fillStyle = "#E7F3F4";
+    const quote = wrapLines(ctx, insight.headline || "", 680, 3);
+    quote.forEach((line, index) => ctx.fillText(line, 460, 390 + index * 40));
+    drawWordmark(ctx, 460, 560, 36, "left");
+    ctx.fillStyle = "#7DC3C6";
+    ctx.font = "700 22px Montserrat, sans-serif";
+    ctx.fillText("Find yours at cuspforesight.com/truenorth", 680, 560);
+  }
+}
+
+function downloadCanvas(canvas, filename) {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        resolve(false);
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      resolve(true);
+    }, "image/png");
+  });
+}
+
+function skipToCompass() {
+  if (!state.hasAnswered) {
+    goForward({ screen: "reflect" });
+    return;
+  }
+  if (!state.hasMoved) {
+    goForward({ screen: "land-move" });
+    return;
+  }
+  state.revealedCrossroads = state.crossroads;
+  state.revealedStatement = state.statement;
+  state.revealedMove = state.move;
+  state.hasRevealed = true;
+  persist();
+  goForward({ screen: "insight" });
+}
+
+function bindSwipe(element, next, previous) {
+  let startX = 0;
+  element.addEventListener("touchstart", (event) => {
+    startX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  element.addEventListener("touchend", (event) => {
+    const delta = event.changedTouches[0].clientX - startX;
+    if (Math.abs(delta) < 48) return;
+    if (delta < 0) next();
+    else previous();
+  }, { passive: true });
+}
+
+function advanceNeed(step) {
+  const index = view.need + step;
+  if (view.screen !== "need") return;
+  if (index < 0) {
+    goBack();
+    return;
+  }
+  state.seen[view.need] = true;
+  persist();
+  if (index > 5) goForward({ screen: "framework" });
+  else goForward({ screen: "need", need: index });
+}
+
+function advanceLand(step) {
+  const index = view.need + step;
+  if (view.screen !== "land") return;
+  if (index < 0) {
+    goBack();
+    return;
+  }
+  state.landSeen[view.need] = true;
+  persist();
+  if (index > 3) goForward({ screen: "land-overview" });
+  else goForward({ screen: "land", need: index });
+}
+
+function prepareEmailForm() {
+  const form = document.getElementById("email-capture");
+  const send = document.getElementById("email-send");
+  const off = document.getElementById("email-off");
+  if (!form || !send) return;
+  const ready = Boolean(TRUENORTH_SHEET_ENDPOINT);
+  send.disabled = !ready;
+  if (off) off.hidden = ready;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = document.getElementById("email-status");
+    if (!TRUENORTH_SHEET_ENDPOINT) {
+      status.textContent = "Signup is switched off. Nothing was sent.";
+      return;
+    }
+    const email = document.getElementById("signup-email").value.trim();
+    const name = document.getElementById("signup-name").value.trim();
+    const consent = document.getElementById("signup-consent").checked;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      status.textContent = "Enter an email address Marius can reply to.";
+      return;
+    }
+    if (!consent) {
+      status.textContent = "Tick the box if you want these emails. It stays unticked until you do.";
+      return;
+    }
+    send.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      await fetch(TRUENORTH_SHEET_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          name,
+          email,
+          consent: true,
+          consent_text: CONSENT_TEXT,
+          compass_type: currentInsight && currentInsight.type ? currentInsight.type.name : "",
+          interest_map_mirror: document.getElementById("signup-interest").checked === true,
+          source: APP_VERSION
+        })
+      });
+      status.textContent = "Sent. Only your name, email and compass type were included. Follow-ups, if you receive them, come from marius@cuspforesight.com.";
+    } catch (err) {
+      status.textContent = "That did not send. Nothing left this device. You can try again.";
+      send.disabled = false;
+    }
+  });
+}
+
 yesBtn.disabled = false;
 
 yesBtn.addEventListener("click", () => {
+  goForward({ screen: "crossroads" });
+});
+
+document.getElementById("cross-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  state.crossroads = crossroadsField.value;
+  persist();
   goForward({ screen: "need", need: 0 });
+});
+crossroadsField.addEventListener("input", () => {
+  state.crossroads = crossroadsField.value;
+  persist();
 });
 
 backBtn.addEventListener("click", () => goBack());
+
+document.querySelectorAll("[data-skip], #skip-needs").forEach((button) => {
+  button.addEventListener("click", () => skipToCompass());
+});
+
+bindSwipe(document.getElementById("screen-need"), () => advanceNeed(1), () => advanceNeed(-1));
+bindSwipe(document.getElementById("screen-land"), () => advanceLand(1), () => advanceLand(-1));
 
 needNext.addEventListener("click", () => {
   if (needNext.getAttribute("aria-disabled") === "true") return;
@@ -592,6 +935,8 @@ moveField.addEventListener("input", () => {
 document.getElementById("move-form").addEventListener("submit", (event) => {
   event.preventDefault();
   state.move = moveField.value;
+  state.hasMoved = true;
+  state.revealedCrossroads = state.crossroads;
   state.revealedStatement = state.statement;
   state.revealedMove = state.move;
   state.hasRevealed = true;
@@ -629,6 +974,40 @@ document.getElementById("share").addEventListener("click", async () => {
   if (!ok) showFallback(text);
 });
 
+document.getElementById("download-linkedin").addEventListener("click", () => {
+  downloadCanvas(document.getElementById("card-linkedin"), "true-north-linkedin.png");
+});
+document.getElementById("download-story").addEventListener("click", () => {
+  downloadCanvas(document.getElementById("card-story"), "true-north-story.png");
+});
+document.getElementById("share-image").addEventListener("click", async () => {
+  const canvas = document.getElementById("card-linkedin");
+  const url = currentInsight ? resultUrl(currentInsight) : shareUrl();
+  const text = currentInsight
+    ? `${currentInsight.type.name}. Find yours at cuspforesight.com/truenorth`
+    : "Find your True North";
+  if (navigator.share && canvas.toBlob) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    const file = new File([blob], "true-north-linkedin.png", { type: "image/png" });
+    const payload = { title: "Discover your True North", text, url };
+    if (navigator.canShare && navigator.canShare({ files: [file] })) payload.files = [file];
+    try {
+      await navigator.share(payload);
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  const copied = await copyText(`${text} ${url}`);
+  statusEl.textContent = copied
+    ? "Sharing the image is not available here. The link has been copied."
+    : "Sharing is not available in this browser.";
+});
+document.getElementById("copy-link").addEventListener("click", async () => {
+  const copied = await copyText(document.getElementById("result-link").value);
+  statusEl.textContent = copied ? "Link copied." : "Select the link and copy it.";
+});
+
 document.getElementById("restart").addEventListener("click", () => {
   if (typeof dialog.showModal === "function") dialog.showModal();
   else restart();
@@ -655,8 +1034,10 @@ window.addEventListener("popstate", () => {
 });
 
 restore();
+crossroadsField.value = state.crossroads;
 statement.value = state.statement;
 moveField.value = state.move;
+prepareEmailForm();
 const initial = gate(parseHash());
 history.replaceState({
   app: "truenorth",
