@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="True North">
-<link rel="canonical" href="https://mariusoost-sketch.github.io/truenorth/">
-<meta property="og:url" content="https://mariusoost-sketch.github.io/truenorth/">
+<link rel="canonical" href="https://cuspforesight.com/truenorth/">
+<meta property="og:url" content="https://cuspforesight.com/truenorth/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CUSP">
 <meta property="og:title" content="Discover your True North">
 <meta property="og:description" content="Would you like to discover your true north? A CUSP reflection on six human needs, and a guru insight that stays on your device.">
-<meta property="og:image" content="https://mariusoost-sketch.github.io/truenorth/og-image.png">
+<meta property="og:image" content="https://cuspforesight.com/truenorth/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Discover your True North. A CUSP reflection, with a compass on a navy ground.">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Discover your True North">
 <meta name="twitter:description" content="Would you like to discover your true north? A CUSP reflection on six human needs.">
-<meta name="twitter:image" content="https://mariusoost-sketch.github.io/truenorth/og-image.png">
+<meta name="twitter:image" content="https://cuspforesight.com/truenorth/og-image.png">
 <meta name="twitter:image:alt" content="Discover your True North. A CUSP reflection, with a compass on a navy ground.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -46,7 +46,7 @@
   "operatingSystem": "Any",
   "inLanguage": "en-GB",
   "isAccessibleForFree": true,
-  "url": "https://mariusoost-sketch.github.io/truenorth/",
+  "url": "https://cuspforesight.com/truenorth/",
   "description": "A CUSP reflection on six human needs. Sit in the middle, where growth and contribution underpin the rest.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
   "publisher": {
@@ -97,14 +97,29 @@
         </svg>
         <p class="kicker">CUSP Strategic Foresight</p>
         <h1 id="welcome-title" tabindex="-1">Discover your True North</h1>
+        <p class="byline">A CUSP reflection by Dr Marius Oosthuizen</p>
         <p class="ask-line">Would you like to discover your true north?</p>
+        <p class="fine">About 5 minutes. Two questions, and it stays on this device.</p>
         <noscript>
           <p class="noscript">This reflection runs in the browser and needs JavaScript. Nothing you write is sent to a server. Please enable JavaScript to continue.</p>
         </noscript>
       </div>
       <div class="dock">
-        <button type="button" class="btn" id="yes" disabled>Yes</button>
-        <p class="fine">A few quiet minutes. What you write stays on this device.</p>
+        <button type="button" class="btn" id="yes" disabled>Find my True North</button>
+        <p class="fine">What you write stays on this device.</p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-crossroads" data-screen="crossroads" aria-labelledby="cross-title">
+      <form class="rise" id="cross-form">
+        <p class="kicker screen-kicker">Your starting point</p>
+        <h1 id="cross-title" tabindex="-1">What crossroads are you at right now?</h1>
+        <p class="lede">A sentence is enough. It shapes the compass, and it stays on this device.</p>
+        <label class="field-label" for="crossroads">Your crossroads</label>
+        <textarea id="crossroads" name="crossroads" rows="5" maxlength="600" spellcheck="true" lang="en-GB" autocomplete="off" placeholder="I am deciding whether…"></textarea>
+      </form>
+      <div class="dock">
+        <button type="submit" class="btn" id="cross-next" form="cross-form">Continue</button>
       </div>
     </section>
 
@@ -130,8 +145,9 @@
         <p class="note" id="need-body"></p>
       </div>
       <div class="dock">
-        <p class="dock-note" id="need-wait">Take a moment with this need.</p>
-        <button type="button" class="btn is-waiting" id="need-next" aria-disabled="true" aria-describedby="need-wait">Continue</button>
+        <p class="dock-note" id="need-wait">Swipe for the next card, or continue.</p>
+        <button type="button" class="btn" id="need-next">Continue</button>
+        <button type="button" class="btn btn-ghost skip-btn" id="skip-needs">Skip to my compass</button>
       </div>
     </section>
 
@@ -218,6 +234,7 @@
       </div>
       <div class="dock">
         <button type="button" class="btn" id="to-reflect">Answer in my own words</button>
+        <button type="button" class="btn btn-ghost skip-btn" data-skip>Skip to my compass</button>
       </div>
     </section>
 
@@ -248,6 +265,7 @@
       </div>
       <div class="dock">
         <button type="button" class="btn" id="land-begin">Continue</button>
+        <button type="button" class="btn btn-ghost skip-btn" data-skip>Skip to my compass</button>
       </div>
     </section>
 
@@ -270,8 +288,9 @@
         <p class="note" id="land-body"></p>
       </div>
       <div class="dock">
-        <p class="dock-note" id="land-wait">Take a moment with this level.</p>
-        <button type="button" class="btn is-waiting" id="land-next" aria-disabled="true" aria-describedby="land-wait">Continue</button>
+        <p class="dock-note" id="land-wait">Swipe for the next card, or continue.</p>
+        <button type="button" class="btn" id="land-next">Continue</button>
+        <button type="button" class="btn btn-ghost skip-btn" data-skip>Skip to my compass</button>
       </div>
     </section>
 
@@ -328,6 +347,7 @@
       </div>
       <div class="dock">
         <button type="button" class="btn" id="to-move">Name the one big move</button>
+        <button type="button" class="btn btn-ghost skip-btn" data-skip>Skip to my compass</button>
       </div>
     </section>
 
@@ -349,11 +369,44 @@
       </div>
     </section>
 
+    <section class="screen" id="screen-shared" data-screen="shared" aria-labelledby="shared-title">
+      <div class="rise">
+        <p class="kicker screen-kicker">A compass shared with you</p>
+        <h1 id="shared-title" tabindex="-1">Someone’s True North</h1>
+        <p class="compass-type" id="shared-type"></p>
+        <p class="lede" id="shared-line"></p>
+        <p class="credit">Find yours at cuspforesight.com/truenorth</p>
+      </div>
+      <div class="dock">
+        <a class="btn" href="#/">Find your own True North</a>
+      </div>
+    </section>
+
     <section class="screen" id="screen-insight" data-screen="insight" aria-labelledby="insight-title">
       <div class="rise insight">
         <article class="card" aria-labelledby="insight-title">
-          <h1 id="insight-title" class="insight-kicker" tabindex="-1">Guru insight</h1>
+          <h1 id="insight-title" class="insight-kicker" tabindex="-1">Your compass</h1>
+          <p class="compass-type" id="compass-type"></p>
+          <p class="essence" id="compass-essence"></p>
+          <section class="teaser" aria-labelledby="map-title">
+            <h2 id="map-title">Your Map</h2>
+            <p id="map-text"></p>
+          </section>
+          <section class="teaser" aria-labelledby="mirror-title">
+            <h2 id="mirror-title">Your Mirror</h2>
+            <p id="mirror-text"></p>
+          </section>
+          <section class="offer" id="map-mirror-offer" aria-labelledby="offer-title">
+            <h2 id="offer-title">Go deeper: your full Map &amp; Mirror</h2>
+            <p>A personalised debrief, delivered through coaching or a consultation with Marius. He works from your compass type. What you wrote in the reflection stays on this device unless you choose to share it with him.</p>
+            <a class="btn" id="map-mirror-mail" href="mailto:marius@cuspforesight.com?subject=True%20North%20Map%20%26%20Mirror">Ask Marius about a Map &amp; Mirror debrief</a>
+            <p class="fine">You can also tick interest in the email form below. Connect with Marius on LinkedIn: <a href="https://www.linkedin.com/in/marius-oosthuizen-foresight/">marius-oosthuizen-foresight</a>.</p>
+          </section>
           <div class="insight-body" id="insight-body"></div>
+          <div class="futures-box">
+            <span class="box-label">Three futures</span>
+            <p id="futures"></p>
+          </div>
           <div class="step-box">
             <span class="box-label" id="step-label">A next step</span>
             <p id="step-text"></p>
@@ -364,6 +417,66 @@
           </div>
           <p class="legal" id="legal">Six human needs: Tony Robbins (with Cloé Madanes). Strategic Landscape: Hardin Tibbs (1999). A CUSP reflection tool.</p>
         </article>
+
+        <section class="funnel" aria-labelledby="guide-title">
+          <h2 id="guide-title">About the guide</h2>
+          <p>True North is a free reflection from CUSP, created by Dr Marius Oosthuizen, a strategic foresight practitioner and founder of CUSP. He helps leaders and organisations navigate uncertain futures. Connect with Marius on LinkedIn: <a href="https://www.linkedin.com/in/marius-oosthuizen-foresight/">linkedin.com/in/marius-oosthuizen-foresight</a>.</p>
+          <a class="btn" href="https://cuspforesight.com/">Bring True North to your team</a>
+          <p class="fine">Or write to <a href="mailto:marius@cuspforesight.com?subject=True%20North%20for%20my%20team">marius@cuspforesight.com</a>. Connect on LinkedIn: <a href="https://www.linkedin.com/in/marius-oosthuizen-foresight/">marius-oosthuizen-foresight</a>.</p>
+          <a class="btn btn-ghost" href="https://cuspforesight.com/speaker/">Book Marius to speak</a>
+          <p class="fine">Want this conversation at your next leadership event? Dr Marius Oosthuizen speaks on foresight, strategy and finding direction in uncertain times. See topics at cuspforesight.com/speaker, or connect on LinkedIn: <a href="https://www.linkedin.com/in/marius-oosthuizen-foresight/">marius-oosthuizen-foresight</a>.</p>
+        </section>
+
+        <section class="share-block" aria-labelledby="share-title">
+          <h2 id="share-title">Share your compass</h2>
+          <p class="lede">The card is made on this device. Nothing is uploaded unless you choose to share it.</p>
+          <figure>
+            <canvas id="card-linkedin" width="1200" height="627" aria-label="LinkedIn share card"></canvas>
+            <figcaption>LinkedIn, 1200 by 627</figcaption>
+          </figure>
+          <figure>
+            <canvas id="card-story" width="1080" height="1920" aria-label="Stories share card"></canvas>
+            <figcaption>Stories, 1080 by 1920</figcaption>
+          </figure>
+          <div class="dock-grid">
+            <button type="button" class="btn" id="download-linkedin">Download LinkedIn</button>
+            <button type="button" class="btn" id="download-story">Download Story</button>
+            <button type="button" class="btn btn-ghost" id="share-image">Share image</button>
+            <a class="btn btn-ghost" id="share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/" target="_blank" rel="noopener">Share on LinkedIn</a>
+            <a class="btn btn-ghost" id="share-whatsapp" href="https://wa.me/" target="_blank" rel="noopener">Share on WhatsApp</a>
+          </div>
+          <label class="field-label" for="result-link">Private result link</label>
+          <input id="result-link" readonly aria-describedby="result-hint">
+          <p class="hint" id="result-hint">This link keeps only the compass name and one line, in the address itself. No server stores it.</p>
+          <button type="button" class="btn btn-ghost" id="copy-link">Copy link</button>
+        </section>
+
+        <form id="email-capture" class="email-capture" novalidate>
+          <h2>Email me my compass + a 5-day practice</h2>
+          <p>Optional. Your reflections stay on this device. Only the details below are sent, and only if you ask.</p>
+          <p id="email-off" class="hint">Signup is switched off until the sheet address is added. Nothing is sent from this form yet.</p>
+          <label class="field-label" for="signup-name">Name <span class="hint">(optional)</span></label>
+          <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="120">
+          <label class="field-label" for="signup-email">Email address</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+          <label class="consent" for="signup-interest">
+            <input id="signup-interest" name="interest_map_mirror" type="checkbox">
+            <span>I am interested in a Map &amp; Mirror debrief with Marius.</span>
+          </label>
+          <label class="consent" for="signup-consent">
+            <input id="signup-consent" name="consent" type="checkbox">
+            <span>Yes, Marius Oosthuizen (CUSP) may email me occasional follow-ups about True North. I can unsubscribe at any time by replying.</span>
+          </label>
+          <p class="hint"><a href="#privacy-note">Privacy note</a></p>
+          <div id="privacy-note" class="privacy-note">
+            <h3>What this signup stores</h3>
+            <p>If you send this form, CUSP stores your name (if you give one), your email address, your compass type, whether you asked about a Map &amp; Mirror debrief, the time you consented, the consent sentence above, and that the signup came from True North. It does not store what you wrote in the reflection.</p>
+            <p>The reason is to email you your compass and a short practice, and occasional follow-ups you can refuse. Only Marius Oosthuizen sees the sheet. Follow-ups come from marius@cuspforesight.com.</p>
+            <p>To unsubscribe, or to ask for your row to be deleted, reply to that address or write to <a href="mailto:marius@cuspforesight.com?subject=True%20North%20signup">marius@cuspforesight.com</a>.</p>
+          </div>
+          <p id="email-status" class="status" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn" id="email-send" disabled>Send my compass</button>
+        </form>
       </div>
       <div class="dock">
         <p class="status" id="status" role="status" aria-live="polite"></p>
