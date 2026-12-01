@@ -1,7 +1,7 @@
 {
   "name": "Discover your True North",
   "short_name": "True North",
-  "description": "A CUSP reflection on six human needs. Sit in the middle, where growth and contribution can grow.",
+  "description": "A CUSP reflection on six human needs, held as an integrated whole, with growth and contribution underneath.",
   "start_url": "/truenorth/",
   "scope": "/truenorth/",
   "display": "standalone",

@@ -542,7 +542,8 @@ p { margin: 0 0 0.8em; overflow-wrap: break-word; }
 .north-sub {
   display: block;
   margin-top: 2px;
-  font: 600 0.82rem/1.2 "Nunito", sans-serif;
+  max-width: 7.2em;
+  font: 700 0.72rem/1.15 "Montserrat", sans-serif;
   color: var(--blue);
 }
 @keyframes glow {

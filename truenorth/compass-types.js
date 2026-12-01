@@ -18,14 +18,14 @@ export const COMPASS_TYPES = {
     name: "The Grounded Explorer",
     essence: "A taste for new ground, held by enough steadiness to stay with it.",
     map: "The terrain in front of you is {crossroads}. Variety wants a change on the chessboard, and the peak you are drawn to climb is {move}. The star keeps that exploration from becoming motion with nowhere to arrive.",
-    mirror: "Your needs lean towards variety: change, surprise and stimulation. {values} Held in the middle, that appetite can breathe beside certainty. You are not required to abandon what steadies you in order to move."
+    mirror: "Your needs lean towards variety: change, surprise and stimulation. {values} Held as an integrated whole, that appetite can breathe beside certainty. You are not required to abandon what steadies you in order to move."
   },
   "clear-signal": {
     id: "clear-signal",
     name: "The Clear Signal",
     essence: "A wish to matter, offered so that being seen also belongs.",
     map: "At {crossroads}, significance asks you to stand where you can be told apart. The chessboard is where that becomes a real move, and the mountaintop is {move}. The star is larger than recognition. It is what the signal is for.",
-    mirror: "Your needs lean towards significance: the wish to feel that you matter. {values} Connection asks the other half, to belong as well as to stand apart. In the middle, being seen can serve people rather than replace them."
+    mirror: "Your needs lean towards significance: the wish to feel that you matter. {values} Connection asks the other half, to belong as well as to stand apart. As an integrated whole, being seen can serve people rather than replace them."
   },
   "bridge-builder": {
     id: "bridge-builder",
@@ -39,7 +39,7 @@ export const COMPASS_TYPES = {
     name: "The Patient Climber",
     essence: "Becoming, taken one true step at a time.",
     map: "From where you stand, {crossroads} is a slope rather than a verdict. The chessboard changes as you learn it, and the mountaintop is {move}. The star is the person you are becoming, which no single summit finishes.",
-    mirror: "Your needs lean towards growth: to expand and become. {values} Growth does not have to fight safety, recognition or belonging. It sits underneath them, and it can be patient."
+    mirror: "Your needs lean towards growth: to expand and become. {values} Growth does not trade off against safety, recognition or belonging. It sits underneath them, and it can be patient."
   },
   "quiet-builder": {
     id: "quiet-builder",
@@ -53,13 +53,13 @@ export const COMPASS_TYPES = {
     name: "The Open Gate",
     essence: "A leaving that is really a beginning, with the self still intact.",
     map: "You are at a gate: {crossroads}. The chessboard includes what you would step away from, and the mountaintop on the far side is {move}. The star is not the exit. It is the purpose that tells you the leaving is worth it.",
-    mirror: "Safety, or the old certainty, is something you are moving away from, not a prize to clutch. {values} Courage here is the middle: enough of yourself to go, and enough closeness and contribution that you do not go empty."
+    mirror: "Safety, or the old certainty, is something you are moving away from, not a prize to clutch. {values} Courage here is an integrated whole: enough of yourself to go, and enough closeness and contribution that you do not go empty."
   },
   "middle-path": {
     id: "middle-path",
-    name: "The Middle Path",
-    essence: "A compass still forming, already pointed away from the extremes.",
+    name: "The Integrated Whole",
+    essence: "A compass still forming, already holding the needs together.",
     map: "The landscape is quiet, and that is allowed. Your crossroads is {crossroads}. The chessboard, the mountaintop and the star can wait until {move} is a picture you can stand inside.",
-    mirror: "No single need is shouting yet. {values} The middle is where certainty and variety, and significance and connection, can breathe, with growth and contribution underneath. You do not have to force a type before the words are true."
+    mirror: "No single need is shouting yet. {values} An integrated whole is where certainty and variety, and significance and connection, can breathe, with growth and contribution underneath. You do not have to force a type before the words are true."
   }
 };

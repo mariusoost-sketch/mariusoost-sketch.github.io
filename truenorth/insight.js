@@ -19,7 +19,7 @@ const WEAK = new Set(
 );
 
 const PROMPT = new Set(
-  "sitting in the middle in my most successful life what do i see within me that i didnt know was available to me before would you like discover your true north".split(
+  "holding these needs as an integrated whole in my most successful life what do i see within me that i didnt know was available to me before would you like discover your true north".split(
     /\s+/
   )
 );
@@ -349,7 +349,7 @@ function detectThemes(text, tokens, skip = null) {
 }
 
 function mentionsMiddle(tokens) {
-  return tokens.some((t) => ["balance", "balanced", "balancing", "neutrality", "neutral", "centre", "center"].includes(t));
+  return tokens.some((t) => ["balance", "balanced", "balancing", "neutrality", "neutral", "centre", "center", "middle"].includes(t));
 }
 
 function frameworkParagraph(primary, keyword, variant) {
@@ -357,34 +357,34 @@ function frameworkParagraph(primary, keyword, variant) {
   const v = variant % 3;
   const lines = {
     certainty: [
-      `What you named “${k}” sits on the line between certainty and variety. Certainty is the need to feel safe and to know what is coming. Variety is the need for change, surprise and stimulation. They are opposites, and they eat each other when life swings from a closed room to endless noise. Your true north is the middle, in neutrality, where both can breathe. Courage here includes safety. Growth, to expand and become, rests on enough certainty to take one true step, and contribution, giving beyond yourself, keeps that step from being only for you.`,
-      `Under “${k}” sits the need for certainty, with variety already in the room. You need to feel safe and to know what is coming, and you also need change, surprise and stimulation. At the extremes the pair eats itself. In the middle, in neutrality, both can breathe, and that middle is your true north. Growth is how you expand and become from there. Contribution, giving beyond yourself, is the ground under that becoming.`,
-      `Hold “${k}” in the middle. Certainty wants a known path. Variety wants surprise and stimulation. Most people swing, and the two needs eat each other. Neutrality is where they can breathe together. From there, growth can expand you, and contribution can carry that growth beyond yourself. Those needs of the soul underpin the rest.`
+      `What you named “${k}” sits between certainty and variety. Certainty is the need to feel safe and to know what is coming. Variety is the need for change, surprise and stimulation. Certainty and variety involve a trade-off: more of one often costs some of the other. Your true north is an integrated whole, where both can breathe. Courage here includes safety. Growth, to expand and become, rests on enough certainty to take one true step, and contribution, giving beyond yourself, keeps that step from being only for you.`,
+      `Under “${k}” sits the need for certainty, with variety already in the room. You need to feel safe and to know what is coming, and you also need change, surprise and stimulation. More certainty often costs some variety, and the other way round. As an integrated whole, both can breathe, and that whole is your true north. Growth is how you expand and become from there. Contribution, giving beyond yourself, is the ground under that becoming.`,
+      `Hold “${k}” as an integrated whole. Certainty wants a known path. Variety wants surprise and stimulation. More of one often costs some of the other. From there, growth can expand you, and contribution can carry that growth beyond yourself. Those needs of the soul underpin the rest.`
     ],
     variety: [
-      `There is an appetite for change in “${k}”. Variety is the need for change, surprise and stimulation. Certainty, its opposite, is the need to feel safe and to know what is coming. They eat each other when you swing: novelty until you feel unsafe, then safety until you feel stuck. Your true north is the middle, in neutrality, where both can breathe. Growth uses variety to expand and become, rather than to be distracted. Contribution asks what the change is for, and gives beyond yourself.`,
-      `“${k}” points towards variety, and certainty is the other half of the pair. You need surprise and stimulation, and you need to feel safe and to know what is coming. The ideal is not to pick a winner. It is the middle, where the first of these can breathe with the second. Underneath, growth is the soul’s way of letting change become you, and contribution is giving beyond yourself so the adventure is not only consumption.`,
-      `Let “${k}” have both a horizon and a harbour. Variety without certainty becomes noise. Certainty without variety becomes a corridor. They are opposites and they eat each other at the edges. In neutrality they can breathe, and that is the middle of a successful life. Growth, to expand and become, and contribution, giving beyond yourself, are the foundation under that middle.`
+      `There is an appetite for change in “${k}”. Variety is the need for change, surprise and stimulation. Certainty is the need to feel safe and to know what is coming. Certainty and variety involve a trade-off: novelty can cost safety, and safety can cost surprise. Your true north is an integrated whole, where both can breathe. Growth uses variety to expand and become, rather than to be distracted. Contribution asks what the change is for, and gives beyond yourself.`,
+      `“${k}” points towards variety, and certainty is the other half of the pair. You need surprise and stimulation, and you need to feel safe and to know what is coming. More of one often costs some of the other. An integrated whole is where the first of these can breathe with the second. Underneath, growth is the soul’s way of letting change become you, and contribution is giving beyond yourself so the adventure is not only consumption.`,
+      `Let “${k}” have both a horizon and a harbour. Variety without certainty becomes noise. Certainty without variety becomes a corridor. They involve a trade-off, and more of either, taken alone, costs the other. As an integrated whole they can breathe, and that is a successful life. Growth, to expand and become, and contribution, giving beyond yourself, are the foundation under that whole.`
     ],
     significance: [
-      `“${k}” carries a wish to matter. Significance is the need to feel that you matter. Its pair is love and connection, the need to feel close to others and to belong. Connection requires you to belong. Significance requires that you stand apart. They eat each other when recognition crowds out belonging, or belonging asks you to disappear. In the middle you can matter and belong. Contribution turns significance outward, giving beyond yourself, so being seen serves more than your name. Growth keeps it alive: to expand and become, rather than to defend a fixed picture of success.`,
-      `“${k}” carries the need for significance. You need to feel that you matter, and the opposite need is love and connection. Stand only apart, and the need to belong starves. Belong only, and you vanish. The middle, in neutrality, is where both can breathe. Your true north is that middle. Under it, contribution gives beyond yourself, and growth asks you to expand and become. They underpin the wish to matter.`,
-      `The pull in “${k}” is to be someone who counts. Significance and love and connection are opposites, and they eat each other at the extremes. Significance asks you to stand apart. Connection asks you to belong. Held together, in the middle, you can be close without disappearing and distinct without cutting yourself off. Growth and contribution are the foundation: expand and become, and give beyond yourself, so the fact that you matter is not a performance.`
+      `“${k}” carries a wish to matter. Significance is the need to feel that you matter. Its pair is love and connection, the need to feel close to others and to belong. Connection requires you to belong. Significance requires that you stand apart. They involve a trade-off: more recognition often costs some belonging, and more belonging often costs some distinctness. As an integrated whole you can matter and belong. Contribution turns significance outward, giving beyond yourself, so being seen serves more than your name. Growth keeps it alive: to expand and become, rather than to defend a fixed picture of success.`,
+      `“${k}” carries the need for significance. You need to feel that you matter, and love and connection asks you to belong. More standing apart often costs some belonging. More belonging, on its own, often costs some of your outline. An integrated whole is where both can breathe. Your true north is that whole. Under it, contribution gives beyond yourself, and growth asks you to expand and become. They underpin the wish to matter.`,
+      `What “${k}” points to is someone who counts. Significance and love and connection involve a trade-off. Significance asks you to stand apart. Connection asks you to belong. More of one often costs some of the other. Held as an integrated whole, you can be close without disappearing and distinct without cutting yourself off. Growth and contribution are the foundation: expand and become, and give beyond yourself, so the fact that you matter is not a performance.`
     ],
     connection: [
-      `The people in what you wrote matter. “${k}” leans into love and connection: the need to feel close to others and to feel that you belong. Its opposite is significance, the need to feel that you matter, which asks you to stand apart. Connection requires you to belong. Significance requires that you stand apart. At either extreme, one eats the other. In the middle you can belong and still be distinct, and that middle is your true north. Growth is how you become more fully yourself inside the bond. Contribution is giving beyond yourself, so closeness is also a place your life flows outward.`,
-      `“${k}” is a connection word. Love and connection need closeness and belonging. Significance needs you to know that you matter, which means standing apart. They are a pair of opposites and they eat each other when one is banished. Neutrality lets both breathe. Under that middle, growth expands who you are in the relationship, and contribution gives beyond yourself. Those two underpin the belonging, so it does not cost you your shape.`,
-      `Keep “${k}” close, and keep yourself in the picture. Belonging without significance can erase you. Significance without belonging can leave you alone. The ideal is the middle, in neutrality, where love and connection and the need to matter can breathe together. Growth, to expand and become, and contribution, giving beyond yourself, are the ground under that closeness.`
+      `The people in what you wrote matter. “${k}” leans into love and connection: the need to feel close to others and to feel that you belong. Significance is the need to feel that you matter, which asks you to stand apart. Connection and significance involve a trade-off. More of one often costs some of the other. As an integrated whole you can belong and still be distinct, and that whole is your true north. Growth is how you become more fully yourself inside the bond. Contribution is giving beyond yourself, so closeness is also a place your life flows outward.`,
+      `“${k}” is a connection word. Love and connection need closeness and belonging. Significance needs you to know that you matter, which means standing apart. They involve a trade-off: more belonging often costs some distinctness, and more standing apart often costs some closeness. An integrated whole lets both breathe. Under that whole, growth expands who you are in the relationship, and contribution gives beyond yourself. Those two underpin the belonging, so it does not cost you your shape.`,
+      `Keep “${k}” close, and keep yourself in the picture. Belonging without significance can cost you your outline. Significance without belonging can cost you company. The aim is an integrated whole, where love and connection and the need to matter can breathe together. Growth, to expand and become, and contribution, giving beyond yourself, are the ground under that closeness.`
     ],
     growth: [
-      `You are already speaking a need of the soul. “${k}” belongs with growth: to expand and become. Growth does not fight certainty, variety, significance or love and connection. It underpins them. Those four can breathe in the middle, in neutrality, instead of eating each other at the extremes. Contribution stands beside growth, giving beyond yourself, so becoming more does not turn into becoming separate. Together they are the foundation of the life you are picturing.`,
-      `“${k}” belongs to growth, the need to expand and become. It sits underneath the personality needs rather than in a fight with them. Certainty and variety, significance and love and connection, each pair eats itself at the extremes. In the middle they can breathe, and growth has room. Contribution is the other foundation: giving beyond yourself, so the expanding is shared. Your true north is that middle, with these two growing underneath everything.`,
-      `There is becoming in “${k}”. Growth underpins the other needs. It does not have to defeat them. Let certainty and variety breathe. Let significance and connection breathe. The middle, in neutrality, is where that becomes possible, and where your true north sits. Contribution, giving beyond yourself, keeps the growth honest and turns it outward.`
+      `You are already speaking a need of the soul. “${k}” belongs with growth: to expand and become. Growth is not a trade-off against certainty, variety, significance or love and connection. It underpins them. Those four can breathe as an integrated whole. More of one pair often costs some of the other, and the whole is where that cost is held with care. Contribution stands beside growth, giving beyond yourself, so becoming more does not turn into becoming separate. Together they are the foundation of the life you are picturing.`,
+      `“${k}” belongs to growth, the need to expand and become. It sits underneath the personality needs. It is not a trade-off against them. Certainty and variety involve a trade-off. So do significance and love and connection. More of one often costs some of the other. As an integrated whole they can breathe, and growth has room. Contribution is the other foundation: giving beyond yourself, so the expanding is shared. Your true north is that whole, with these two growing underneath everything.`,
+      `There is becoming in “${k}”. Growth underpins the other needs. It does not cancel them. Let certainty and variety breathe. Let significance and connection breathe. An integrated whole is where that becomes possible, and where your true north sits. Contribution, giving beyond yourself, keeps the growth honest and turns it outward.`
     ],
     contribution: [
-      `Giving is already in “${k}”. Contribution is a need of the soul: giving beyond yourself. It does not compete with the others. It underpins them, with growth beside it, the need to expand and become. Above that ground, certainty and variety, and significance and love and connection, still pull, and they eat each other at an extreme. In the middle they can breathe, and what you give does not erase you and does not have to perform you. That is the middle of a successful life.`,
-      `“${k}” points to contribution. Giving beyond yourself is not a tax on the other needs. It is part of the foundation, with growth, to expand and become. The four personality needs can breathe in neutrality: safety with change, mattering with belonging. Most people swing. Your true north is the middle, where the giving and the becoming sit underneath everything else.`,
-      `Offer “${k}” from the centre, not from an edge. Contribution underpins certainty and variety, significance and connection. Those pairs eat each other when one side is starved. In the middle, in neutrality, they can breathe, and giving beyond yourself has a clear source. Growth, to expand and become, is the other part of that ground. You do not have to shrink in order to be useful.`
+      `Giving is already in “${k}”. Contribution is a need of the soul: giving beyond yourself. It is not a trade-off against the others. It underpins them, with growth beside it, the need to expand and become. Above that ground, certainty and variety involve a trade-off, and so do significance and love and connection. More of one often costs some of the other. As an integrated whole they can breathe, and what you give does not erase you and does not have to perform you.`,
+      `“${k}” points to contribution. Giving beyond yourself is part of the foundation, with growth, to expand and become. The four personality needs can breathe as an integrated whole: safety with change, mattering with belonging. More of one often costs some of the other. Your true north is that whole, where the giving and the becoming sit underneath everything else.`,
+      `Offer “${k}” as an integrated whole, not from one edge. Contribution underpins certainty and variety, significance and connection. Those pairs involve a trade-off: more of one side often costs some of the other. As an integrated whole they can breathe, and giving beyond yourself has a clear source. Growth, to expand and become, is the other part of that ground. You do not have to shrink in order to be useful.`
     ]
   };
   return lines[primary][v];
@@ -394,7 +394,7 @@ function bridgeSentence(secondary, keyword) {
   const k = keyword || "this";
   const lines = {
     certainty: `There is also a note of certainty in “${k}”: the need to feel safe while you grow.`,
-    variety: `There is also a note of variety in “${k}”: a need for change that still belongs in the middle, with enough safety to last.`,
+    variety: `There is also a note of variety in “${k}”: a need for change that still belongs in the integrated whole, with enough safety to last.`,
     significance: `There is also a wish to matter in “${k}”. Significance belongs beside connection: you stand apart and you belong.`,
     connection: `There is also a turn towards people in “${k}”. Love and connection ask you to belong, even as you remain yourself.`,
     growth: `Growth is here too, in “${k}”: the soul’s need to expand and become, underneath the rest.`,
@@ -406,9 +406,9 @@ function bridgeSentence(secondary, keyword) {
 function openParagraph(quote, variant) {
   const q = shortQuote(quote, 120);
   const lines = [
-    `You did not have to name the six needs for them to be in the room. Certainty and variety eat each other. Significance and love and connection eat each other. Most people swing between the extremes. You are invited to sit in the middle, in neutrality, where the first four can breathe. “${q}” can live in that middle. Growth, to expand and become, and contribution, giving beyond yourself, grow underneath everything. They are the foundation.`,
-    `What you see in “${q}” does not have to pick a side. The personality needs come in pairs. Certainty opposite variety. Significance opposite love and connection. Each pair eats itself at the extreme, and the ideal is the middle, in neutrality, where they can breathe. Underneath, growth asks you to expand and become, and contribution asks you to give beyond yourself. That is the ground of your true north.`,
-    `“${q}” is a glimpse of something in you. The map under it is simple. Four personality needs, in two pairs of opposites, and two needs of the soul that underpin them. Stay in the middle, where certainty and variety, and significance and connection, can breathe instead of eating each other. Let growth and contribution, expanding and giving beyond yourself, grow underneath everything.`
+    `You did not have to name the six needs for them to be in the room. Certainty and variety involve a trade-off. So do significance and love and connection. More of one often costs some of the other. You are invited to hold them as an integrated whole, where the first four can breathe. “${q}” can live in that whole. Growth, to expand and become, and contribution, giving beyond yourself, grow underneath everything. They are the foundation.`,
+    `What you see in “${q}” does not have to choose one need and drop its pair. Certainty and variety involve a trade-off. Significance and love and connection involve a trade-off. More of one often costs some of the other, and the aim is an integrated whole, where they can breathe. Underneath, growth asks you to expand and become, and contribution asks you to give beyond yourself. That is the ground of your true north.`,
+    `“${q}” is a glimpse of something in you. The map under it is simple. Four personality needs, in two pairs, and two needs of the soul that underpin them. Hold them as an integrated whole, where certainty and variety, and significance and connection, can breathe. More of one often costs some of the other. Let growth and contribution, expanding and giving beyond yourself, grow underneath everything.`
   ];
   return lines[variant % 3];
 }
@@ -417,7 +417,7 @@ function nextStep(theme, label, variant) {
   const k = label;
   const bank = {
     certainty: [
-      `This week, write two lines side by side: the safety “${k}” needs, and one courageous step you will still take. Do the step, and keep the safety. That is the middle, practised.`,
+      `This week, write two lines side by side: the safety “${k}” needs, and one courageous step you will still take. Do the step, and keep the safety. That is an integrated whole, practised.`,
       `Tomorrow, decide one thing you will make steady, and one small change you will allow. Let “${k}” have both a shelter and a direction.`,
       `Give yourself ten quiet minutes that settle you, then use the calm to do one thing “${k}” has been postponing. Certainty first, then growth. Both count.`
     ],
@@ -448,7 +448,7 @@ function nextStep(theme, label, variant) {
     ],
     open: [
       `Choose one pair, certainty and variety, or significance and connection, and today give ten quiet minutes to the side you usually skip. Let “${k}” inform which side that is.`,
-      `Write the line again, starting with “In the middle, I see…”, and keep the first concrete picture that appears from “${k}”.`,
+      `Write the line again, starting with “Holding these needs as an integrated whole, I see…”, and keep the first concrete picture that appears from “${k}”.`,
       `This week, do one small thing that expresses “${k}” and one small thing that serves someone else. Growth and contribution, side by side.`
     ],
     empty: [
@@ -505,22 +505,22 @@ function questionFor(theme, label, variant) {
       `If contribution is the ground, what is one thing you could give without keeping score?`
     ],
     open: [
-      `Which of the four personality needs have you been feeding so hard that its opposite is starving?`,
-      `What becomes available in you when you stop swinging and stand in the middle?`,
+      `Which pair have you been feeding so hard that more of one has cost you the other?`,
+      `What becomes available in you when you hold the needs as an integrated whole?`,
       `If growth and contribution are the ground, what is one thing you could become, or give, this week?`
     ],
     empty: [
-      `Sitting in the middle, what is one quality in you that you have not yet given a place?`,
+      `Holding these needs as an integrated whole, what is one quality in you that you have not yet given a place?`,
       `What do you suspect is available in you, even though you have not tested it?`,
-      `If neither opposite had to win, what might you notice in yourself?`
+      `If neither side of a trade-off had to be dropped, what might you notice in yourself?`
     ],
     short: [
       `What is “${k}” protecting, and what is it making possible?`,
-      `If “${k}” stood in the middle, with its opposite still in the room, what would change?`,
+      `If “${k}” were held as an integrated whole, with its pair still in the room, what would change?`,
       `Who else is touched if “${k}” becomes more than a private wish?`
     ],
     echo: [
-      `If neither opposite had to win, what would you notice in yourself?`,
+      `If neither side of a trade-off had to be dropped, what would you notice in yourself?`,
       `What have you already lived, even briefly, that belongs in that successful life?`,
       `Which quality feels unavailable, and what if it is only unpractised?`
     ]
@@ -531,7 +531,7 @@ function questionFor(theme, label, variant) {
 
 function middleNote(show) {
   if (!show) return "";
-  return " You are already aiming at the middle. The work is to let the opposites stay, rather than to find a quieter extreme.";
+  return " You are already aiming at an integrated whole. The work is to keep both sides of each trade-off in the picture, so more of one does not quietly cost you the other.";
 }
 
 function mirrorParagraph(quote, paraphraseText, keywords, variant) {
@@ -574,8 +574,8 @@ function emptyInsight(variant) {
   return pack(
     "empty",
     [
-      "There is no statement here yet, and the middle can be quiet before it is clear. You do not have to invent a better self in order to sit in neutrality.",
-      "Your true north is the middle, where the personality needs can breathe. Certainty and variety eat each other at the extremes. So do significance and love and connection. Most people swing. Growth, to expand and become, and contribution, giving beyond yourself, underpin the rest. They can wait while you find a true sentence."
+      "There is no statement here yet, and an integrated whole can be quiet before it is clear. You do not have to invent a better self in order to hold the needs together.",
+      "Your true north is an integrated whole, where the personality needs can breathe. Certainty and variety involve a trade-off. So do significance and love and connection. More of one often costs some of the other. Growth, to expand and become, and contribution, giving beyond yourself, underpin the rest. They can wait while you find a true sentence."
     ],
     nextStep("empty", "this", variant),
     questionFor("empty", "this", variant),
@@ -589,9 +589,9 @@ function shortInsight(text, themes, keywords, variant) {
   const label = keywords[0] || fragment;
   let second;
   if (primary) {
-    second = `It leans towards ${THEME_LABEL[primary]}. Hold it in the middle, in neutrality, where that need can breathe with its opposite, rather than at an extreme that eats the other. Growth, to expand and become, and contribution, giving beyond yourself, are the foundation under even a few words.`;
+    second = `It leans towards ${THEME_LABEL[primary]}. Hold these needs as an integrated whole, where that need can breathe with its pair. More of one often costs some of the other. Growth, to expand and become, and contribution, giving beyond yourself, are the foundation under even a few words.`;
   } else {
-    second = "A true north can start from a fragment. Certainty and variety, significance and love and connection, can breathe around a single honest phrase when you sit in the middle. Growth and contribution are the ground under it: to expand and become, and to give beyond yourself.";
+    second = "A true north can start from a fragment. Certainty and variety, and significance and love and connection, can breathe around a single honest phrase when you hold them as an integrated whole. Growth and contribution are the ground under it: to expand and become, and to give beyond yourself.";
   }
   return pack(
     "short",
@@ -610,7 +610,7 @@ function echoInsight(variant) {
     "echo",
     [
       "You stayed with the question rather than answering it yet. That can be a wise pause. The question asks what you see within you, in your most successful life, that you did not know was available.",
-      "The framework answers with a place, not a performance. It is the middle, in neutrality, where certainty and variety, and significance and love and connection, can breathe instead of eating each other. Growth, to expand and become, and contribution, giving beyond yourself, underpin that place. They are how an unseen quality becomes available."
+      "The framework answers with a way of holding the needs, not a performance. Hold them as an integrated whole, where certainty and variety, and significance and love and connection, can breathe. Those pairs involve a trade-off: more of one often costs some of the other. Growth, to expand and become, and contribution, giving beyond yourself, underpin that whole. They are how an unseen quality becomes available."
     ],
     nextStep("echo", "this", variant),
     questionFor("echo", "this", variant),
@@ -867,11 +867,11 @@ export function createInsight(crossroadsRaw, statementRaw, moveRaw) {
   const crossLine = !isThin(crossroads)
     ? `The crossroads you named: “${shortQuote(bestClause(crossroads) || crossroads, 140)}”.`
     : "";
-  const middle = "In the middle, certainty and variety, and significance and connection, can breathe. Growth and contribution sit underneath.";
+  const whole = "Held as an integrated whole, certainty and variety, and significance and connection, can breathe. Growth and contribution sit underneath.";
   const phrase = verbPhrase(move);
   const futures = threeFutures(phrase || (isThin(move) ? "" : shortQuote(move, 80)), type.name);
   const opening = base.paragraphs[0] || "";
-  const paragraphs = [crossLine, opening, awayLine, middle, ...land.paragraphs].filter(Boolean);
+  const paragraphs = [crossLine, opening, awayLine, whole, ...land.paragraphs].filter(Boolean);
   const headline = phrase || (opening ? shortQuote(opening, 110) : type.name);
   const valueWords = salient(statement || crossroads, neg).shown.slice(0, 3);
   const slots = {
