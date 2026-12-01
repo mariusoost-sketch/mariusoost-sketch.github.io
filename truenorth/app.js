@@ -8,7 +8,7 @@ const NEEDS = [
     kind: "Personality need",
     icon: "anchor",
     definition: "You need to feel safe and to know what's coming.",
-    note: "Its opposite is variety. The two eat each other when you swing from one to the other. In the middle, you can feel safe without closing the door on change."
+    note: "Certainty and variety involve a trade-off. More of one often costs some of the other. Held as an integrated whole, you can feel safe without closing the door on change."
   },
   {
     id: "variety",
@@ -16,7 +16,7 @@ const NEEDS = [
     kind: "Personality need",
     icon: "spark",
     definition: "You need change, surprise and stimulation.",
-    note: "Its opposite is certainty. Surprise and safety eat each other at the extremes. In the middle, both can breathe."
+    note: "Variety and certainty involve a trade-off. More surprise often costs some safety, and more safety often costs some surprise. As an integrated whole, both can breathe."
   },
   {
     id: "significance",
@@ -24,7 +24,7 @@ const NEEDS = [
     kind: "Personality need",
     icon: "star",
     definition: "You need to feel that you matter.",
-    note: "Its opposite is love and connection. Significance asks you to stand apart. Connection asks you to belong."
+    note: "Significance and love and connection involve a trade-off. Standing apart and belonging each cost something of the other. As an integrated whole, you can matter and still belong."
   },
   {
     id: "connection",
@@ -32,7 +32,7 @@ const NEEDS = [
     kind: "Personality need",
     icon: "hearts",
     definition: "You need to feel close to others and feel like you belong.",
-    note: "Connection requires you to belong; significance requires that you stand apart. They eat each other only when one is banished."
+    note: "Connection and significance involve a trade-off. Belonging and standing apart each cost something of the other when one is pushed to an extreme. As an integrated whole, you can belong and still be distinct."
   },
   {
     id: "growth",
@@ -40,7 +40,7 @@ const NEEDS = [
     kind: "Need of the soul",
     icon: "sprout",
     definition: "You need to expand and become.",
-    note: "Growth does not fight the other needs. It underpins them. In the middle, it can grow underneath everything."
+    note: "Growth does not trade off against the other needs. It underpins them, and it can grow underneath an integrated whole."
   },
   {
     id: "contribution",
@@ -48,7 +48,7 @@ const NEEDS = [
     kind: "Need of the soul",
     icon: "hand",
     definition: "You need to give beyond yourself.",
-    note: "Contribution does not fight the other needs. With growth, it is the ground they stand on."
+    note: "Contribution does not trade off against the other needs. With growth, it is the ground they stand on."
   }
 ];
 
