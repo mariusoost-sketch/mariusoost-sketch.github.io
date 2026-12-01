@@ -51,12 +51,52 @@ const NEEDS = [
   }
 ];
 
-const STORAGE_KEY = "cusp-true-north-v1";
+const LEVELS = [
+  {
+    id: "self",
+    name: "Self",
+    kind: "Where you stand",
+    icon: "self",
+    definition: "Who you are as a strategic actor: your identity, values, strengths and current reality. The place you look out from.",
+    note: "Everything else on the landscape is seen from here. Before the board and the peak, there is the person who looks."
+  },
+  {
+    id: "chessboard",
+    name: "Chessboard",
+    kind: "The terrain",
+    icon: "board",
+    definition: "The changing terrain of events, other players and conditions you must manoeuvre through, adapting as you go.",
+    note: "The board does not stay still. You meet what is actually there, and you change your move as the position changes."
+  },
+  {
+    id: "mountaintop",
+    name: "Mountaintop",
+    kind: "The peak you choose",
+    icon: "peak",
+    definition: "Your major, challenging but achievable goal for the medium to long term. The peak you choose to climb.",
+    note: "A mountaintop is chosen. It is hard, and it can be reached. It is not the purpose that outlasts every summit."
+  },
+  {
+    id: "star",
+    name: "Star",
+    kind: "The guiding light",
+    icon: "guidestar",
+    definition: "Your enduring purpose, a guiding light you steer by but never finally reach. From each summit it shows you the next mountain.",
+    note: "The star is not a goal you complete. It is the light that tells you which peak is worth the climb, and which one comes after."
+  }
+];
+
+const STORAGE_KEY = "cusp-true-north-v2";
 
 const state = {
   seen: [false, false, false, false, false, false],
+  landSeen: [false, false, false, false],
   statement: "",
-  revealedText: "",
+  move: "",
+  hasAnswered: false,
+  sawOverview: false,
+  revealedStatement: "",
+  revealedMove: "",
   hasRevealed: false
 };
 
@@ -69,7 +109,9 @@ let backing = false;
 const yesBtn = document.getElementById("yes");
 const backBtn = document.getElementById("back");
 const needNext = document.getElementById("need-next");
+const landNext = document.getElementById("land-next");
 const statement = document.getElementById("statement");
+const moveField = document.getElementById("move");
 const statusEl = document.getElementById("status");
 const fallback = document.getElementById("share-fallback");
 const shareText = document.getElementById("share-text");
@@ -82,8 +124,13 @@ function persist() {
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
       seen: state.seen,
+      landSeen: state.landSeen,
       statement: state.statement,
-      revealedText: state.revealedText,
+      move: state.move,
+      hasAnswered: state.hasAnswered,
+      sawOverview: state.sawOverview,
+      revealedStatement: state.revealedStatement,
+      revealedMove: state.revealedMove,
       hasRevealed: state.hasRevealed
     }));
   } catch (err) {
@@ -98,8 +145,15 @@ function restore() {
     if (Array.isArray(data.seen) && data.seen.length === 6) {
       state.seen = data.seen.map(Boolean);
     }
+    if (Array.isArray(data.landSeen) && data.landSeen.length === 4) {
+      state.landSeen = data.landSeen.map(Boolean);
+    }
     if (typeof data.statement === "string") state.statement = data.statement;
-    if (typeof data.revealedText === "string") state.revealedText = data.revealedText;
+    if (typeof data.move === "string") state.move = data.move;
+    if (typeof data.hasAnswered === "boolean") state.hasAnswered = data.hasAnswered;
+    if (typeof data.sawOverview === "boolean") state.sawOverview = data.sawOverview;
+    if (typeof data.revealedStatement === "string") state.revealedStatement = data.revealedStatement;
+    if (typeof data.revealedMove === "string") state.revealedMove = data.revealedMove;
     if (typeof data.hasRevealed === "boolean") state.hasRevealed = data.hasRevealed;
   } catch (err) {
     /* Ignore a damaged saved session. */
@@ -115,6 +169,11 @@ function parseHash() {
   const path = raw.startsWith("/") ? raw : `/${raw}`;
   const need = path.match(/^\/need\/([1-6])\/?$/);
   if (need) return { screen: "need", need: Number(need[1]) - 1 };
+  const level = path.match(/^\/landscape\/([1-4])\/?$/);
+  if (level) return { screen: "land", need: Number(level[1]) - 1 };
+  if (path.startsWith("/landscape/overview")) return { screen: "land-overview", need: 0 };
+  if (path.startsWith("/landscape/move")) return { screen: "land-move", need: 0 };
+  if (path === "/landscape" || path.startsWith("/landscape/")) return { screen: "land-intro", need: 0 };
   if (path.startsWith("/framework")) return { screen: "framework", need: 0 };
   if (path.startsWith("/reflect")) return { screen: "reflect", need: 0 };
   if (path.startsWith("/insight")) return { screen: "insight", need: 0 };
@@ -123,21 +182,43 @@ function parseHash() {
 
 function hrefFor(target) {
   if (target.screen === "need") return `#/need/${target.need + 1}`;
+  if (target.screen === "land") return `#/landscape/${target.need + 1}`;
+  if (target.screen === "land-intro") return "#/landscape";
+  if (target.screen === "land-overview") return "#/landscape/overview";
+  if (target.screen === "land-move") return "#/landscape/move";
   if (target.screen === "welcome") return "#/";
   return `#/${target.screen}`;
 }
 
 function gate(target) {
-  const firstUnseen = state.seen.findIndex((seen) => !seen);
-  const allSeen = firstUnseen === -1;
+  const firstNeed = state.seen.findIndex((seen) => !seen);
+  const needsDone = firstNeed === -1;
+  const firstLevel = state.landSeen.findIndex((seen) => !seen);
+  const levelsDone = firstLevel === -1;
+  const later = ["land-intro", "land", "land-overview", "land-move", "insight"];
+
   if (target.screen === "welcome") return { screen: "welcome", need: 0 };
   if (target.screen === "need") {
-    const max = allSeen ? 5 : firstUnseen;
+    const max = needsDone ? 5 : firstNeed;
     return { screen: "need", need: Math.min(Math.max(target.need || 0, 0), max) };
   }
-  if (!allSeen) return { screen: "need", need: Math.max(firstUnseen, 0) };
-  if (target.screen === "insight" && !state.hasRevealed) return { screen: "reflect", need: 0 };
-  if (target.screen === "framework" || target.screen === "reflect" || target.screen === "insight") {
+  if (!needsDone) return { screen: "need", need: Math.max(firstNeed, 0) };
+  if (target.screen === "framework") return { screen: "framework", need: 0 };
+  if (target.screen === "reflect") return { screen: "reflect", need: 0 };
+  if (!state.hasAnswered && later.includes(target.screen)) return { screen: "reflect", need: 0 };
+  if (target.screen === "land") {
+    const max = levelsDone ? 3 : firstLevel;
+    return { screen: "land", need: Math.min(Math.max(target.need || 0, 0), max) };
+  }
+  if (target.screen === "land-intro") return { screen: "land-intro", need: 0 };
+  if (!levelsDone && (target.screen === "land-overview" || target.screen === "land-move" || target.screen === "insight")) {
+    return { screen: "land", need: Math.max(firstLevel, 0) };
+  }
+  if ((target.screen === "land-move" || target.screen === "insight") && !state.sawOverview) {
+    return { screen: "land-overview", need: 0 };
+  }
+  if (target.screen === "insight" && !state.hasRevealed) return { screen: "land-move", need: 0 };
+  if (target.screen === "land-overview" || target.screen === "land-move" || target.screen === "insight") {
     return { screen: target.screen, need: 0 };
   }
   return { screen: "welcome", need: 0 };
@@ -150,7 +231,14 @@ function logicalPrev(target) {
   }
   if (target.screen === "framework") return { screen: "need", need: 5 };
   if (target.screen === "reflect") return { screen: "framework", need: 0 };
-  if (target.screen === "insight") return { screen: "reflect", need: 0 };
+  if (target.screen === "land-intro") return { screen: "reflect", need: 0 };
+  if (target.screen === "land") {
+    if (target.need > 0) return { screen: "land", need: target.need - 1 };
+    return { screen: "land-intro", need: 0 };
+  }
+  if (target.screen === "land-overview") return { screen: "land", need: 3 };
+  if (target.screen === "land-move") return { screen: "land-overview", need: 0 };
+  if (target.screen === "insight") return { screen: "land-move", need: 0 };
   return null;
 }
 
@@ -191,6 +279,10 @@ function titleFor(target) {
   if (target.screen === "need") return `${NEEDS[target.need].name} · True North`;
   if (target.screen === "framework") return "The framework · True North";
   if (target.screen === "reflect") return "Your statement · True North";
+  if (target.screen === "land-intro") return "The strategic landscape · True North";
+  if (target.screen === "land") return `${LEVELS[target.need].name} · True North`;
+  if (target.screen === "land-overview") return "The landscape · True North";
+  if (target.screen === "land-move") return "One big move · True North";
   if (target.screen === "insight") return "Your guru insight · True North";
   return "Discover your True North";
 }
@@ -238,6 +330,7 @@ function armNeed(index) {
 function fillNeed(index) {
   const need = NEEDS[index];
   document.getElementById("need-count").textContent = `Need ${index + 1} of 6`;
+  document.getElementById("need-credit").hidden = index !== 0;
   document.getElementById("need-icon").innerHTML = iconSvg(need.icon);
   document.getElementById("need-kind").textContent = need.kind;
   const title = document.getElementById("need-title");
@@ -249,8 +342,55 @@ function fillNeed(index) {
   armNeed(index);
 }
 
+function updateLandDots(activeIndex) {
+  const firstUnseen = state.landSeen.findIndex((seen) => !seen);
+  document.querySelectorAll("#land-dots button").forEach((btn, index) => {
+    const current = activeIndex === index;
+    const open = state.landSeen[index] || index === firstUnseen || firstUnseen === -1;
+    btn.disabled = !open;
+    btn.classList.toggle("is-current", current);
+    btn.classList.toggle("is-seen", state.landSeen[index]);
+    if (current) btn.setAttribute("aria-current", "step");
+    else btn.removeAttribute("aria-current");
+    const name = LEVELS[index].name;
+    btn.setAttribute("aria-label", open
+      ? (current ? `${name}, current level` : name)
+      : `${name}, not yet`);
+  });
+}
+
+function armLand(index) {
+  window.clearTimeout(armTimer);
+  const note = document.getElementById("land-wait");
+  const apply = (ready) => {
+    landNext.setAttribute("aria-disabled", ready ? "false" : "true");
+    landNext.classList.toggle("is-waiting", !ready);
+    note.textContent = ready ? "When you are ready, continue." : "Take a moment with this level.";
+  };
+  if (state.landSeen[index]) {
+    apply(true);
+    return;
+  }
+  apply(false);
+  const delay = reducedMotion() ? 200 : 500;
+  armTimer = window.setTimeout(() => apply(true), delay);
+}
+
+function fillLand(index) {
+  const level = LEVELS[index];
+  document.getElementById("land-count").textContent = `Level ${index + 1} of 4`;
+  document.getElementById("land-icon").innerHTML = iconSvg(level.icon);
+  document.getElementById("land-kind").textContent = level.kind;
+  document.getElementById("land-title").textContent = level.name;
+  document.getElementById("land-def").textContent = level.definition;
+  document.getElementById("land-body").textContent = level.note;
+  landNext.textContent = index === 3 ? "See the landscape" : "Continue";
+  updateLandDots(index);
+  armLand(index);
+}
+
 function fillInsight() {
-  const insight = createInsight(state.revealedText);
+  const insight = createInsight(state.revealedStatement, state.revealedMove);
   currentInsight = insight;
   const body = document.getElementById("insight-body");
   body.replaceChildren();
@@ -296,8 +436,14 @@ function render(target, { focus = false } = {}) {
   document.title = `${titleFor(target)} | CUSP`;
 
   if (target.screen === "need") fillNeed(target.need);
+  if (target.screen === "land") fillLand(target.need);
   if (target.screen === "insight") fillInsight();
   if (target.screen === "reflect") statement.value = state.statement;
+  if (target.screen === "land-move") moveField.value = state.move;
+  if (target.screen === "land-overview") {
+    state.sawOverview = true;
+    persist();
+  }
 
   const active = document.querySelector(".screen.is-active");
   replay(active);
@@ -311,7 +457,7 @@ function shareUrl() {
 
 function plainInsight() {
   const footer = document.getElementById("legal").textContent.trim();
-  const text = insightPlainText(currentInsight || createInsight(state.revealedText), shareUrl());
+  const text = insightPlainText(currentInsight || createInsight(state.revealedStatement, state.revealedMove), shareUrl());
   if (text.includes(footer)) return text;
   return `${text}\n${footer}`;
 }
@@ -350,10 +496,16 @@ function showFallback(text) {
 
 function restart() {
   state.seen = [false, false, false, false, false, false];
+  state.landSeen = [false, false, false, false];
   state.statement = "";
-  state.revealedText = "";
+  state.move = "";
+  state.hasAnswered = false;
+  state.sawOverview = false;
+  state.revealedStatement = "";
+  state.revealedMove = "";
   state.hasRevealed = false;
   statement.value = "";
+  moveField.value = "";
   persist();
   history.replaceState({ app: "truenorth", screen: "welcome", need: 0, depth: 0 }, "", "#/");
   render({ screen: "welcome", need: 0 }, { focus: true });
@@ -398,7 +550,50 @@ statement.addEventListener("input", () => {
 document.getElementById("reflect-form").addEventListener("submit", (event) => {
   event.preventDefault();
   state.statement = statement.value;
-  state.revealedText = statement.value;
+  state.hasAnswered = true;
+  persist();
+  goForward({ screen: "land-intro" });
+});
+
+document.getElementById("land-begin").addEventListener("click", () => {
+  goForward({ screen: "land", need: 0 });
+});
+
+landNext.addEventListener("click", () => {
+  if (landNext.getAttribute("aria-disabled") === "true") return;
+  const index = view.need;
+  if (!state.landSeen[index]) {
+    state.landSeen[index] = true;
+    persist();
+  }
+  if (index < 3) goForward({ screen: "land", need: index + 1 });
+  else goForward({ screen: "land-overview" });
+});
+
+document.getElementById("land-dots").addEventListener("click", (event) => {
+  const btn = event.target.closest("button");
+  if (!btn || btn.disabled) return;
+  const level = Number(btn.dataset.level);
+  if (view.screen === "land" && view.need === level) return;
+  goForward({ screen: "land", need: level });
+});
+
+document.getElementById("to-move").addEventListener("click", () => {
+  state.sawOverview = true;
+  persist();
+  goForward({ screen: "land-move" });
+});
+
+moveField.addEventListener("input", () => {
+  state.move = moveField.value;
+  persist();
+});
+
+document.getElementById("move-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  state.move = moveField.value;
+  state.revealedStatement = state.statement;
+  state.revealedMove = state.move;
   state.hasRevealed = true;
   persist();
   goForward({ screen: "insight" });
@@ -461,6 +656,7 @@ window.addEventListener("popstate", () => {
 
 restore();
 statement.value = state.statement;
+moveField.value = state.move;
 const initial = gate(parseHash());
 history.replaceState({
   app: "truenorth",

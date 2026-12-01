@@ -589,14 +589,39 @@ function echoInsight(variant) {
   );
 }
 
-export function createInsight(raw) {
-  const text = tidy(
+function cleanInput(raw) {
+  return tidy(
     String(raw || "")
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
       .replace(/<[^>]+>/g, " ")
       .replace(/[\u0000-\u001F]+/g, " ")
   );
+}
+
+function isThin(text) {
+  if (!text || !/[0-9A-Za-z\u00C0-\u024F]/.test(text)) return true;
+  const strong = contentTokens(tokenize(text)).filter((token) => !WEAK.has(token));
+  const words = text.split(/\s+/).filter(Boolean);
+  return strong.length === 0 || (strong.length < 2 && words.length < 4);
+}
+
+function salient(text) {
+  const tokens = tokenize(text);
+  const themes = detectThemes(text, tokens);
+  const boost = [];
+  for (const theme of themes.ranked) {
+    for (const hit of themes.hits[theme]) {
+      for (const part of String(hit).split(/\s+/)) boost.push(normToken(part));
+    }
+  }
+  const keys = keywordsFrom(tokens, 3, boost);
+  const quote = bestClause(text) || shortQuote(text, 150);
+  return { shown: displayWords(text, keys), quote: shortQuote(quote, 150) };
+}
+
+function needsInsight(raw) {
+  const text = cleanInput(raw);
   const variant = hashString(text.toLowerCase());
   if (!text || !/[0-9A-Za-z\u00C0-\u024F]/.test(text)) {
     return emptyInsight(variant);
@@ -664,6 +689,100 @@ export function createInsight(raw) {
   );
 }
 
+const FOOTER = "Six human needs: Tony Robbins (with Cloé Madanes). Strategic Landscape: Hardin Tibbs (1999). A CUSP reflection tool.";
+
+function chessboardStep(word, variant) {
+  const name = word || "this peak";
+  const steps = [
+    `On the chessboard, make one first move this week towards “${name}”: name the person, the condition, or the event you would meet, and meet it. If the board shifts, adapt the move, not the aim.`,
+    `The chessboard is the terrain in front of the peak. This week, do one thing “${name}” requires that you can finish. Leave the rest of the climb for later.`,
+    `A first move on the chessboard: write the three conditions “${name}” depends on, and change the one already in reach. Manoeuvre. Do not wait for a clear board.`
+  ];
+  return steps[variant % steps.length];
+}
+
+function starQuestion(word, variant) {
+  const name = word || "that peak";
+  const questions = [
+    `What star does “${name}” serve, the purpose you would still steer by after the peak is climbed?`,
+    `If “${name}” is a mountaintop, what enduring purpose is the star above it?`,
+    `From that summit, what next mountain would your star show you?`
+  ];
+  return questions[variant % questions.length];
+}
+
+function landscapeLayer(move, statement, variant) {
+  const thinMove = isThin(move);
+  const thinSelf = isThin(statement);
+  const moveBits = thinMove ? null : salient(move);
+  const selfBits = thinSelf ? null : salient(statement);
+  const plainVerbs = new Set("build make start create give take keep stay run help become found open leave stop".split(" "));
+  const richer = moveBits ? moveBits.shown.filter((word) => !plainVerbs.has(word.toLowerCase())) : [];
+  const moveWord = moveBits && (richer[0] || moveBits.shown[0] || shortQuote(moveBits.quote, 42));
+  const selfWords = selfBits && selfBits.shown.length ? listWords(selfBits.shown.slice(0, 3)) : "";
+  const selfQuote = selfBits ? shortQuote(selfBits.quote, 90) : "";
+
+  if (thinMove && thinSelf) {
+    return {
+      paragraphs: [
+        "The landscape is still open, and that is allowed. When you name one big move, read it as a mountaintop: challenging, and achievable. The self is what you would bring to it. The chessboard is where the first step happens. The star is the purpose that peak would serve, a light you steer by and never finally reach."
+      ],
+      step: "Name one big move in a single sentence, as if time and resources were unlimited. Then ask what star it serves.",
+      question: "Which star would make a climb worth beginning?"
+    };
+  }
+
+  if (thinMove) {
+    const fragment = move ? shortQuote(move, 80) : "";
+    const brought = selfWords
+      ? `From the self, the place you look out from, you bring ${selfWords}.`
+      : `From the self you bring what you already wrote: “${selfQuote}”.`;
+    const opening = fragment
+      ? `“${fragment}” is only a fragment of a move. Hold it as the start of a mountaintop, not yet the whole peak.`
+      : "There is no one big move named yet. The mountaintop is still yours to choose: one challenging, achievable peak, not the star itself.";
+    return {
+      paragraphs: [
+        `${opening} ${brought} That is what you would take onto the chessboard. The star above any summit is the enduring purpose you steer by and never finally reach. From the top, it shows you the next mountain.`
+      ],
+      step: "Give the one big move one full sentence: if time and resources were unlimited, the peak you would climb is…",
+      question: selfWords
+        ? `If you chose a peak that used ${selfWords}, what star would it serve?`
+        : "What star would make that peak worth the climb?"
+    };
+  }
+
+  const quote = moveBits.quote;
+  const peak = `Your one big move is “${quote}”. Read it as a possible mountaintop: a major goal for the medium to long term, challenging, and achievable if time and resources were not the limit. It is a peak you could choose to climb. It is not the star.`;
+  let selfLine;
+  if (selfWords) {
+    selfLine = `From the self, the place you look out from, you bring ${selfWords}. That is what you take onto the chessboard and up towards that peak.`;
+  } else if (selfQuote) {
+    selfLine = `From the self, the place you look out from, you bring what you already named: “${selfQuote}”. That is what you take onto the chessboard and up towards that peak.`;
+  } else {
+    selfLine = "From the self, little is named yet. The place you look out from still matters: your identity, values, strengths and the reality you are actually in. The move does not replace that ground. It asks you to bring it.";
+  }
+  const starLine = "The star is the enduring purpose this climb would serve, a guiding light you steer by and never finally reach. From the summit it would show you the next mountain.";
+  const v = variant % 3;
+  const paragraphs = v === 1
+    ? [`${selfLine} ${peak}`, starLine]
+    : [`${peak} ${selfLine} ${starLine}`];
+
+  return {
+    paragraphs,
+    step: chessboardStep(moveWord, variant),
+    question: starQuestion(moveWord, variant + 1)
+  };
+}
+
+export function createInsight(statementRaw, moveRaw) {
+  const statement = cleanInput(statementRaw);
+  const move = cleanInput(moveRaw);
+  const base = needsInsight(statement);
+  const variant = hashString(`${statement.toLowerCase()}|${move.toLowerCase()}`);
+  const land = landscapeLayer(move, statement, variant);
+  return pack(base.kind, [...base.paragraphs, ...land.paragraphs], land.step, land.question, base.theme);
+}
+
 export function insightPlainText(insight, pageUrl) {
   const lines = [
     "Discover your True North",
@@ -674,7 +793,7 @@ export function insightPlainText(insight, pageUrl) {
     "",
     `${insight.questionLabel}. ${insight.question}`,
     "",
-    "Framework adapted from Tony Robbins' six human needs. A CUSP reflection tool."
+    FOOTER
   ];
   if (pageUrl) lines.push(pageUrl);
   return lines.join("\n");

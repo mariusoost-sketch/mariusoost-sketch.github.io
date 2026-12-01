@@ -119,6 +119,7 @@
           <li><button type="button" data-need="4" aria-label="Growth"> </button></li>
           <li><button type="button" data-need="5" aria-label="Contribution"> </button></li>
         </ol>
+        <p class="credit" id="need-credit" hidden>Six human needs: Tony Robbins (with Cloé Madanes)</p>
         <p class="prompt" id="need-prompt">To discover your true north, you need to meet your need for…</p>
         <div class="need-hero">
           <div class="icon-lg" id="need-icon"></div>
@@ -138,6 +139,7 @@
       <div class="rise framework">
         <p class="kicker screen-kicker">The framework</p>
         <h1 id="framework-title" tabindex="-1">The middle, where the needs can breathe</h1>
+        <p class="credit">Six human needs: Tony Robbins (with Cloé Madanes)</p>
         <p class="lede">The first four are personality needs, in pairs of opposites that eat each other. Most people swing between the extremes. The ideal is the middle, in neutrality, where those four can breathe. Growth and contribution are needs of the soul. They do not fight the others. They underpin them.</p>
 
         <div class="board" aria-label="Four personality needs around True North">
@@ -230,10 +232,120 @@
         </blockquote>
         <label class="field-label" for="statement">Your statement</label>
         <textarea id="statement" name="statement" rows="6" maxlength="1200" spellcheck="true" lang="en-GB" autocomplete="off" placeholder="In my most successful life, I see…" aria-describedby="reflect-question reflect-hint"></textarea>
-        <p class="hint" id="reflect-hint">A sentence or two is enough. It stays on this device, and an empty page is allowed.</p>
+        <p class="hint" id="reflect-hint">A sentence or two is enough. It stays on this device, and an empty page is allowed. Your words are kept.</p>
       </form>
       <div class="dock">
-        <button type="submit" class="btn" id="reveal" form="reflect-form">Reveal my Guru insight</button>
+        <button type="submit" class="btn" id="to-landscape" form="reflect-form">See the strategic landscape</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-land-intro" data-screen="land-intro" aria-labelledby="land-intro-title">
+      <div class="rise">
+        <p class="kicker screen-kicker">The strategic landscape</p>
+        <h1 id="land-intro-title" tabindex="-1">The strategic landscape</h1>
+        <p class="credit">Strategic Landscape: Hardin Tibbs (1999)</p>
+        <p class="lede">Four levels, lined up from where you stand to the light you steer by. This is the Strategic Landscape by Hardin Tibbs. You meet each one before the picture comes together.</p>
+      </div>
+      <div class="dock">
+        <button type="button" class="btn" id="land-begin">Continue</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-land" data-screen="land" aria-labelledby="land-title">
+      <div class="rise">
+        <p class="count" id="land-count">Level 1 of 4</p>
+        <ol class="dots" id="land-dots" aria-label="Progress through the strategic landscape">
+          <li><button type="button" data-level="0" aria-label="Self"> </button></li>
+          <li><button type="button" data-level="1" aria-label="Chessboard"> </button></li>
+          <li><button type="button" data-level="2" aria-label="Mountaintop"> </button></li>
+          <li><button type="button" data-level="3" aria-label="Star"> </button></li>
+        </ol>
+        <p class="prompt">The strategic landscape</p>
+        <div class="need-hero">
+          <div class="icon-lg" id="land-icon"></div>
+          <p class="kind" id="land-kind"></p>
+          <h1 id="land-title" tabindex="-1"></h1>
+          <p class="definition" id="land-def"></p>
+        </div>
+        <p class="note" id="land-body"></p>
+      </div>
+      <div class="dock">
+        <p class="dock-note" id="land-wait">Take a moment with this level.</p>
+        <button type="button" class="btn is-waiting" id="land-next" aria-disabled="true" aria-describedby="land-wait">Continue</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-land-overview" data-screen="land-overview" aria-labelledby="land-overview-title">
+      <div class="rise">
+        <p class="kicker screen-kicker">The strategic landscape</p>
+        <h1 id="land-overview-title" tabindex="-1">Lined up, from where you stand</h1>
+        <p class="credit">Strategic Landscape: Hardin Tibbs (1999)</p>
+        <p class="lede">The self in the foreground, then the chessboard, then the mountain, and the star above the peak. One line of sight.</p>
+        <figure class="scene-wrap">
+          <svg class="scene" viewBox="0 0 360 480" role="img" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">The strategic landscape</title>
+            <desc id="scene-desc">Lined up on one axis: a person in the foreground, a chessboard plain, a mountain in the middle distance, and a bright star above the peak.</desc>
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0B2447"/>
+                <stop offset="0.42" stop-color="#1F6FB5"/>
+                <stop offset="1" stop-color="#D7EFE6"/>
+              </linearGradient>
+              <radialGradient id="starglow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="360" height="480" rx="18" fill="url(#sky)"/>
+            <circle cx="180" cy="62" r="42" fill="url(#starglow)"/>
+            <polygon points="180,22 190,52 220,62 190,72 180,102 170,72 140,62 170,52" fill="#E8452C"/>
+            <polygon points="180,38 186,56 204,62 186,68 180,86 174,68 156,62 174,56" fill="#ffffff"/>
+            <text x="180" y="16" text-anchor="middle" fill="#F4F7FA" font-family="Montserrat, sans-serif" font-size="12" font-weight="700">Star</text>
+            <polygon points="180,118 72,268 288,268" fill="#102848"/>
+            <polygon points="180,118 180,268 288,268" fill="#1F6FB5"/>
+            <polygon points="180,118 158,168 202,168" fill="#F4F7FA"/>
+            <text x="14" y="146" fill="#F4F7FA" font-family="Montserrat, sans-serif" font-size="12" font-weight="700">Mountaintop</text>
+            <polygon points="36,392 324,392 262,268 98,268" fill="#F7FBFA" stroke="#0B2447" stroke-width="1.6"/>
+            <g stroke="#0B2447" stroke-width="1.15" opacity="0.55">
+              <line x1="108" y1="392" x2="139" y2="268"/>
+              <line x1="180" y1="392" x2="180" y2="268"/>
+              <line x1="252" y1="392" x2="221" y2="268"/>
+              <line x1="79" y1="361" x2="281" y2="361"/>
+              <line x1="118" y1="330" x2="242" y2="330"/>
+              <line x1="149" y1="299" x2="211" y2="299"/>
+            </g>
+            <text x="180" y="352" text-anchor="middle" fill="#0B2447" font-family="Montserrat, sans-serif" font-size="13" font-weight="700">Chessboard</text>
+            <ellipse cx="180" cy="430" rx="54" ry="12" fill="#0B2447" opacity="0.18"/>
+            <g fill="#0B2447">
+              <circle cx="180" cy="408" r="9"/>
+              <path d="M166 418h28l5 22h-9l-5-14-5 14h-9z"/>
+              <path d="M170 440h8l-1 18h-7zM190 440h8l-1 18h-7z"/>
+            </g>
+            <text x="180" y="472" text-anchor="middle" fill="#0B2447" font-family="Montserrat, sans-serif" font-size="13" font-weight="700">Self</text>
+          </svg>
+          <figcaption>Self, chessboard, mountaintop and star, on one line.</figcaption>
+        </figure>
+      </div>
+      <div class="dock">
+        <button type="button" class="btn" id="to-move">Name the one big move</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-land-move" data-screen="land-move" aria-labelledby="move-title">
+      <form class="rise" id="move-form">
+        <p class="kicker screen-kicker">The strategic landscape</p>
+        <h1 id="move-title" tabindex="-1">One big move</h1>
+        <p class="lede">Your first answer is kept. This one sits on the landscape.</p>
+        <blockquote class="question" id="move-question">
+          <span class="question-label">The question</span>
+          <p>Between the self, the chessboard, mountaintop and star, what is the "one big move" you would make if time and resources were unlimited?</p>
+        </blockquote>
+        <label class="field-label" for="move">Your one big move</label>
+        <textarea id="move" name="move" rows="6" maxlength="1200" spellcheck="true" lang="en-GB" autocomplete="off" placeholder="If time and resources were unlimited, I would…" aria-describedby="move-question move-hint"></textarea>
+        <p class="hint" id="move-hint">A sentence or two is enough. It stays on this device, and a short answer is allowed.</p>
+      </form>
+      <div class="dock">
+        <button type="submit" class="btn" id="reveal" form="move-form">Reveal my Guru insight</button>
       </div>
     </section>
 
@@ -250,7 +362,7 @@
             <span class="box-label" id="ask-label">A question to sit with</span>
             <p id="ask-text"></p>
           </div>
-          <p class="legal" id="legal">Framework adapted from Tony Robbins' six human needs. A CUSP reflection tool.</p>
+          <p class="legal" id="legal">Six human needs: Tony Robbins (with Cloé Madanes). Strategic Landscape: Hardin Tibbs (1999). A CUSP reflection tool.</p>
         </article>
       </div>
       <div class="dock">
@@ -271,7 +383,7 @@
 
   <dialog id="confirm-restart" aria-labelledby="restart-title">
     <h2 id="restart-title">Start again?</h2>
-    <p>Your statement and this insight will be cleared from this device.</p>
+    <p>Your answers and this insight will be cleared from this device.</p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-ghost" id="confirm-keep">Keep my insight</button>
       <button type="button" class="btn" id="confirm-clear">Start again</button>
@@ -309,6 +421,33 @@
       <path d="M12 15c-5.5-.2-8-4.5-8-4.5 3.6.2 6.2 2 8 4.5z"/>
       <path d="M12 13c5-.6 8-4.8 8-4.8-3.4.3-6 2.4-8 4.8z"/>
       <path d="M8 21h8"/>
+    </g>
+  </symbol>
+  <symbol id="i-self" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="5" r="2.3"/>
+      <path d="M12 8.2v5.2"/>
+      <path d="M7.5 11.2h9"/>
+      <path d="M12 13.4l-3.4 7.2M12 13.4l3.4 7.2"/>
+    </g>
+  </symbol>
+  <symbol id="i-board" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/>
+      <path d="M3.5 9h17M3.5 14.5h17M9 3.5v17M14.5 3.5v17"/>
+    </g>
+  </symbol>
+  <symbol id="i-peak" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M3 19 L12 4.5 L21 19z"/>
+      <path d="M12 4.5 L9.2 10.2 L14.2 10.2z"/>
+      <path d="M8 19l2.2-4h3.6L16 19"/>
+    </g>
+  </symbol>
+  <symbol id="i-guidestar" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M12 2.2v3.2M12 18.6V21.8M2.2 12h3.2M18.6 12H21.8"/>
+      <path d="M12 6.2l1.5 4.3H18l-3.6 2.6 1.4 4.3L12 14.8 8.2 17.4l1.4-4.3L6 10.5h4.5z"/>
     </g>
   </symbol>
   <symbol id="i-hand" viewBox="0 0 24 24">
